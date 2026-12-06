@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUDDIESHALL CBT Admin Control Panel</title>
+  <title>BUDDIESHALL Admin Panel</title>
   <style>
     :root { --primary: #1e4b8f; --bg: #f1f5f9; --border: #cbd5e1; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
@@ -16,190 +16,162 @@
     }
     header a { color: #93c5fd; text-decoration: none; font-size: 14px; font-weight: bold; }
 
-    .container { max-width: 1050px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1000px; margin: 22px auto; padding: 0 16px; }
     .card {
       background: #fff; border: 1px solid var(--border); border-radius: 8px;
-      padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
-    .card h2 { color: var(--primary); font-size: 18px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .card h2 {
+      color: var(--primary); font-size: 17px; margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;
+    }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1.4fr 0.8fr; gap: 10px; }
-    .form-group { margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 10px; }
     .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #475569; }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 9px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px;
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px;
     }
 
     button {
-      padding: 9px 16px; border: none; border-radius: 4px; font-weight: bold;
-      cursor: pointer; font-size: 13px; color: #fff;
+      padding: 8px 14px; border: none; border-radius: 4px; font-weight: bold;
+      cursor: pointer; font-size: 12px; color: #fff;
     }
-    .btn-primary { background: var(--primary); }
-    .btn-success { background: #16a34a; }
-    .btn-danger { background: #dc2626; padding: 6px 10px; font-size: 12px; }
-    .btn-export { background: #d97706; font-size: 13px; padding: 10px 14px; }
-    .btn-sync { background: #0284c7; font-size: 13px; padding: 10px 14px; }
-    .btn-release-on { background: #16a34a; font-size: 13px; padding: 10px 16px; }
-    .btn-release-off { background: #64748b; font-size: 13px; padding: 10px 16px; }
+    .btn-primary { background: var(--primary); font-size: 13px; padding: 9px 16px; }
+    .btn-success { background: #16a34a; font-size: 13px; padding: 9px 16px; }
+    .btn-danger { background: #dc2626; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-    .status-pill {
-      display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold;
-    }
-    .pill-locked { background: #fee2e2; color: #991b1b; }
-    .pill-released { background: #dcfce7; color: #166534; }
+    /* Live / Draft / Closed Status Buttons */
+    .state-group { display: inline-flex; gap: 4px; }
+    .btn-state { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; padding: 5px 9px; }
+    .btn-state.active-live { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-state.active-draft { background: #d97706; color: #fff; border-color: #d97706; }
+    .btn-state.active-closed { background: #dc2626; color: #fff; border-color: #dc2626; }
 
-    .sync-banner {
-      padding: 8px 12px; border-radius: 5px; font-size: 13px; font-weight: bold; margin-top: 8px;
+    .sync-bar {
+      padding: 8px 12px; border-radius: 5px; font-size: 13px; font-weight: bold;
       background: #f8fafc; border: 1px solid #cbd5e1; color: #334155;
     }
     .sync-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
     .sync-err { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
     .sync-busy { background: #fef9c3; border-color: #fde047; color: #854d0e; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
     th { background: #f8fafc; }
-    .thumb { width: 42px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #94a3b8; }
+    .thumb { width: 38px; height: 44px; object-fit: cover; border-radius: 4px; border: 1px solid #94a3b8; }
 
     .login-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94);
       display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
-    .login-box { background: #fff; padding: 26px; border-radius: 8px; width: 100%; max-width: 460px; }
-    .token-setup-box {
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
-      padding: 12px; margin-top: 12px; margin-bottom: 14px;
-    }
+    .login-box { background: #fff; padding: 26px; border-radius: 8px; width: 100%; max-width: 420px; }
     .hidden { display: none !important; }
-    @media (max-width: 780px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
-<!-- ADMIN LOGIN + ONE-TIME GITHUB TOKEN GATE -->
+<!-- ADMIN LOGIN GATE -->
 <div id="adminLoginModal" class="login-overlay">
   <div class="login-box">
-    <h2 style="color:var(--primary); margin-bottom:6px;">BUDDIESHALL Admin Login</h2>
-    <p style="font-size:12px; color:#64748b; margin-bottom:14px;">Enter your admin password. GitHub sync details are saved permanently in this browser.</p>
-
+    <h2 style="color:var(--primary); margin-bottom:10px;">BUDDIESHALL Admin Login</h2>
     <div class="form-group">
       <label>Admin Password *</label>
-      <input type="password" id="adminPassInput" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') checkAdminLogin()" />
+      <input type="password" id="adminPassInput" placeholder="Enter password" onkeydown="if(event.key==='Enter') checkAdminLogin()" />
     </div>
-
-    <div class="token-setup-box">
-      <div style="font-size:12px; font-weight:bold; color:#1e3a8a; margin-bottom:8px;">
-        GitHub Auto-Sync (One-Time Setup — Saved Automatically)
+    <details style="margin:10px 0; font-size:12px; background:#f8fafc; padding:10px; border-radius:5px; border:1px solid #e2e8f0;">
+      <summary style="cursor:pointer; font-weight:bold; color:#1e3a8a;">GitHub Auto-Sync Settings (Saved Once)</summary>
+      <div class="form-group" style="margin-top:8px;">
+        <label>GitHub Username</label>
+        <input type="text" id="loginGhOwner" placeholder="username" />
       </div>
-      <div class="grid-2">
-        <div class="form-group" style="margin-bottom:8px;">
-          <label>GitHub Username</label>
-          <input type="text" id="loginGhOwner" placeholder="username" />
-        </div>
-        <div class="form-group" style="margin-bottom:8px;">
-          <label>Repository Name</label>
-          <input type="text" id="loginGhRepo" placeholder="repo-name" />
-        </div>
+      <div class="form-group">
+        <label>Repository Name</label>
+        <input type="text" id="loginGhRepo" placeholder="repo-name" />
       </div>
       <div class="form-group" style="margin-bottom:0;">
-        <label>GitHub Personal Access Token (<code>github_pat_...</code>)</label>
-        <input type="password" id="loginGhToken" placeholder="Paste token once (auto-saved in browser)" />
+        <label>GitHub Token (<code>github_pat_...</code>)</label>
+        <input type="password" id="loginGhToken" placeholder="Paste token once" />
       </div>
-    </div>
-
-    <button class="btn-primary" style="width:100%; padding:11px;" onclick="checkAdminLogin()">Unlock Admin Dashboard</button>
+    </details>
+    <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="checkAdminLogin()">Unlock Admin Panel</button>
     <div id="adminErr" style="color:#dc2626; font-size:13px; margin-top:8px;"></div>
   </div>
 </div>
 
 <header>
-  <div><strong>BUDDIESHALL CBT — Multi-Exam Administrator Control Panel</strong></div>
-  <div style="display:flex; gap:16px;">
-    <a href="results.html">Student Results Page →</a>
-    <a href="index.html">Student Exam Portal →</a>
-  </div>
+  <div><strong>BUDDIESHALL — Admin Panel</strong></div>
+  <a href="index.html">Open Student Portal →</a>
 </header>
 
 <div class="container">
 
-  <!-- GITHUB AUTO-SYNC CONNECTION CARD -->
-  <div class="card" style="background:#f8fafc; border-color:#94a3b8;">
-    <h2>GitHub Auto-Update Connection (Saved in Browser)</h2>
-    <div class="grid-4">
-      <div class="form-group" style="margin-bottom:0;">
+  <!-- COMPACT GITHUB SYNC BAR -->
+  <div class="card" style="padding:14px 18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div id="syncStatusBar" class="sync-bar" style="flex:1;">Ready</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary btn-sm" onclick="toggleGhSettings()">⚙ GitHub Settings</button>
+        <button class="btn-success btn-sm" onclick="pushToGithub('Manual sync')">🔄 Sync Now</button>
+      </div>
+    </div>
+    <div id="ghSettingsDrawer" class="grid-3 hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+      <div class="form-group" style="margin:0;">
         <label>GitHub Username</label>
         <input type="text" id="ghOwner" onchange="saveGithubConfig()" />
       </div>
-      <div class="form-group" style="margin-bottom:0;">
+      <div class="form-group" style="margin:0;">
         <label>Repository Name</label>
         <input type="text" id="ghRepo" onchange="saveGithubConfig()" />
       </div>
-      <div class="form-group" style="margin-bottom:0;">
+      <div class="form-group" style="margin:0;">
         <label>GitHub Token (Saved Permanently)</label>
-        <input type="password" id="ghToken" placeholder="github_pat_..." onchange="saveGithubConfig()" />
-      </div>
-      <div class="form-group" style="margin-bottom:0;">
-        <label>Branch</label>
-        <input type="text" id="ghBranch" value="main" onchange="saveGithubConfig()" />
-      </div>
-    </div>
-    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center;">
-      <button class="btn-sync" onclick="pushToGithub('Manual sync from BUDDIESHALL Admin')">🔄 Push to GitHub Now</button>
-      <button class="btn-export" onclick="exportExamJson()">⬇ Download JSON Backup</button>
-    </div>
-    <div id="syncStatusBar" class="sync-banner">Checking connection...</div>
-  </div>
-
-  <!-- 1. MULTI-EXAM MANAGER & RESULT RELEASE -->
-  <div class="card" style="background:#eff6ff; border-color:#93c5fd;">
-    <h2>1. Select or Create Examination & Release Results</h2>
-    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px;">
-      <div class="form-group" style="flex:1; min-width:240px; margin-bottom:0;">
-        <label>Active Exam Being Edited</label>
-        <select id="examSelector" onchange="switchActiveExam()"></select>
-      </div>
-      <button class="btn-success" onclick="createNewExam()">+ Create New Exam</button>
-      <button class="btn-danger" style="padding:10px 14px;" onclick="deleteCurrentExam()">Delete This Exam</button>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#fff; padding:14px; border-radius:6px; border:1px solid #cbd5e1;">
-      <div>
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
-          <strong style="color:#1e3a8a; font-size:15px;">Result & Answer Key Visibility (For Selected Exam)</strong>
-          <span id="releaseBadge" class="status-pill pill-locked">LOCKED</span>
-        </div>
-        <p style="font-size:12px; color:#475569;">
-          Students see their score & Q&A on <code>results.html</code> only after you release this exam.
-        </p>
-      </div>
-      <button id="toggleReleaseBtn" class="btn-release-on" onclick="toggleResultRelease()">🔓 Release Results & Answers</button>
-    </div>
-
-    <div class="grid-3" style="margin-top:14px;">
-      <div class="form-group">
-        <label>Examination Title</label>
-        <input type="text" id="cfgTitle" onchange="syncExamSettingsAndPush()" />
-      </div>
-      <div class="form-group">
-        <label>Exam Time Limit (Minutes) *</label>
-        <input type="number" id="cfgDuration" min="1" max="360" onchange="syncExamSettingsAndPush()" />
-      </div>
-      <div class="form-group">
-        <label>Max Tab-Switch Warnings</label>
-        <input type="number" id="cfgWarnings" min="1" onchange="syncExamSettingsAndPush()" />
+        <input type="password" id="ghToken" onchange="saveGithubConfig()" />
       </div>
     </div>
   </div>
 
-  <!-- 2. QUESTION BANK FOR SELECTED EXAM -->
+  <!-- 1. EXAMS LIST WITH LIVE / DRAFT / CLOSED BUTTONS -->
   <div class="card">
-    <h2 id="qBankHeading">2. Question Bank for Selected Exam</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <h2 style="border:none; margin:0; padding:0;">1. Manage Exams (Live / Draft / Closed)</h2>
+      <button class="btn-success" onclick="createNewExam()">+ Create New Exam</button>
+    </div>
+    <p style="font-size:12px; color:#475569; margin-bottom:8px;">
+      <strong>Live:</strong> Visible & open for writing &nbsp;|&nbsp;
+      <strong>Draft:</strong> Hidden from students &nbsp;|&nbsp;
+      <strong>Closed:</strong> Visible on student portal, closed for writing
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Exam Title</th>
+          <th>Time Limit</th>
+          <th>Questions</th>
+          <th>Visibility Status</th>
+          <th>Answer Key</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="examsTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- 2. ADD QUESTIONS TO SELECTED EXAM -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <h2 style="border:none; margin:0; padding:0;">2. Questions Bank</h2>
+      <select id="examSelector" style="padding:7px 10px; border:1px solid var(--border); border-radius:4px; font-weight:bold;" onchange="switchActiveExam()"></select>
+    </div>
+
     <div class="grid-3">
       <div class="form-group">
-        <label>Section Name</label>
-        <input type="text" id="qSec" value="Quantitative Aptitude" />
+        <label>Section</label>
+        <input type="text" id="qSec" value="General" />
       </div>
       <div class="form-group">
         <label>Positive Marks</label>
@@ -211,8 +183,8 @@
       </div>
     </div>
     <div class="form-group">
-      <label>Question Text *</label>
-      <textarea id="qText" rows="2" placeholder="Enter question statement..."></textarea>
+      <label>Question *</label>
+      <textarea id="qText" rows="2" placeholder="Enter question..."></textarea>
     </div>
     <div class="grid-2">
       <div class="form-group"><label>Option A *</label><input type="text" id="opt0" /></div>
@@ -220,16 +192,18 @@
       <div class="form-group"><label>Option C *</label><input type="text" id="opt2" /></div>
       <div class="form-group"><label>Option D *</label><input type="text" id="opt3" /></div>
     </div>
-    <div class="form-group" style="max-width:260px;">
-      <label>Correct Option *</label>
-      <select id="qCorrect">
-        <option value="0">Option A</option>
-        <option value="1">Option B</option>
-        <option value="2">Option C</option>
-        <option value="3">Option D</option>
-      </select>
+    <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+      <div class="form-group" style="margin:0; min-width:180px;">
+        <label>Correct Option *</label>
+        <select id="qCorrect">
+          <option value="0">Option A</option>
+          <option value="1">Option B</option>
+          <option value="2">Option C</option>
+          <option value="3">Option D</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="addQuestion()">+ Add Question</button>
     </div>
-    <button class="btn-primary" onclick="addQuestion()">+ Add Question & Push to GitHub</button>
 
     <table>
       <thead>
@@ -238,28 +212,28 @@
           <th>Section</th>
           <th>Question</th>
           <th>Marks</th>
-          <th>Action</th>
+          <th>Delete</th>
         </tr>
       </thead>
       <tbody id="qTableBody"></tbody>
     </table>
   </div>
 
-  <!-- 3. CANDIDATE MANAGEMENT (SHARED ACROSS ALL EXAMS) -->
+  <!-- 3. REGISTER CANDIDATES -->
   <div class="card">
-    <h2>3. Registered Candidates (Access All BUDDIESHALL Exams)</h2>
+    <h2>3. Registered Candidates</h2>
     <div class="grid-3">
       <div class="form-group">
-        <label>Candidate ID / Roll No *</label>
-        <input type="text" id="cId" placeholder="e.g., 2604105" />
+        <label>Candidate ID *</label>
+        <input type="text" id="cId" placeholder="e.g., 2604102" />
       </div>
       <div class="form-group">
         <label>Full Name *</label>
-        <input type="text" id="cName" placeholder="e.g., Aarav Sharma" />
+        <input type="text" id="cName" placeholder="Student Name" />
       </div>
       <div class="form-group">
-        <label>Login Password *</label>
-        <input type="text" id="cPass" placeholder="Create password for student" />
+        <label>Password *</label>
+        <input type="text" id="cPass" placeholder="Student Password" />
       </div>
     </div>
     <div class="grid-3">
@@ -268,15 +242,15 @@
         <input type="text" id="cDob" placeholder="DD-MM-YYYY" />
       </div>
       <div class="form-group">
-        <label>Exam Center / Lab</label>
+        <label>Exam Center</label>
         <input type="text" id="cCenter" value="BUDDIESHALL CBT Center - Mumbai" />
       </div>
       <div class="form-group">
-        <label>Candidate Photo (Upload JPG/PNG) *</label>
+        <label>Candidate Photo (JPG/PNG)</label>
         <input type="file" id="cPhotoFile" accept="image/*" />
       </div>
     </div>
-    <button class="btn-success" onclick="addCandidate()">+ Add Candidate & Push to GitHub</button>
+    <button class="btn-success" onclick="addCandidate()">+ Add Candidate</button>
 
     <table>
       <thead>
@@ -286,12 +260,13 @@
           <th>Name</th>
           <th>DOB</th>
           <th>Center</th>
-          <th>Action</th>
+          <th>Delete</th>
         </tr>
       </thead>
       <tbody id="candTableBody"></tbody>
     </table>
   </div>
+
 </div>
 
 <script>
@@ -299,7 +274,7 @@
   const GH_CFG_KEY = "buddieshall_gh_sync_config";
 
   let data = {
-    portalTitle: "BUDDIESHALL CBT Examination Portal - 2026",
+    portalTitle: "BUDDIESHALL CBT Examination Portal",
     candidates: [],
     exams: [
       {
@@ -307,6 +282,7 @@
         examTitle: "BUDDIESHALL Mock Test 01",
         durationMinutes: 30,
         maxTabWarnings: 3,
+        status: "live",
         resultsReleased: false,
         questions: []
       }
@@ -349,6 +325,10 @@
     document.getElementById("loginGhToken").value = saved.token || "";
   };
 
+  function toggleGhSettings() {
+    document.getElementById("ghSettingsDrawer").classList.toggle("hidden");
+  }
+
   async function checkAdminLogin() {
     const val = document.getElementById("adminPassInput").value;
     const h = await sha256(val);
@@ -365,12 +345,11 @@
       document.getElementById("ghOwner").value = cfg.owner;
       document.getElementById("ghRepo").value = cfg.repo;
       document.getElementById("ghToken").value = cfg.token;
-      document.getElementById("ghBranch").value = cfg.branch;
 
       if (cfg.token && cfg.owner && cfg.repo) {
-        setSyncStatus("✓ GitHub Token Loaded from Browser Storage. Auto-sync is active.", "sync-ok");
+        setSyncStatus("✓ GitHub Auto-Sync Connected", "sync-ok");
       } else {
-        setSyncStatus("⚠ No GitHub Token saved yet — paste your token above to enable automatic GitHub updates.", "sync-err");
+        setSyncStatus("⚠ GitHub Token not set — click 'GitHub Settings' to enable auto-push.", "sync-err");
       }
 
       document.getElementById("adminLoginModal").classList.add("hidden");
@@ -385,7 +364,7 @@
       owner: document.getElementById("ghOwner").value.trim(),
       repo: document.getElementById("ghRepo").value.trim(),
       token: document.getElementById("ghToken").value.trim(),
-      branch: document.getElementById("ghBranch").value.trim() || "main"
+      branch: "main"
     };
     localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
     if (cfg.token && cfg.owner && cfg.repo) {
@@ -397,7 +376,7 @@
   function setSyncStatus(msg, cls) {
     const bar = document.getElementById("syncStatusBar");
     bar.textContent = msg;
-    bar.className = "sync-banner " + (cls || "");
+    bar.className = "sync-bar " + (cls || "");
   }
 
   function normalizeLoadedData(raw) {
@@ -407,10 +386,14 @@
         examTitle: raw.examTitle || "BUDDIESHALL CBT Exam 01",
         durationMinutes: raw.durationMinutes || 30,
         maxTabWarnings: raw.maxTabWarnings || 3,
+        status: "live",
         resultsReleased: Boolean(raw.resultsReleased),
         questions: raw.questions || []
       }];
     }
+    raw.exams.forEach(e => {
+      if (!e.status) e.status = "live";
+    });
     if (!Array.isArray(raw.candidates)) raw.candidates = [];
     return raw;
   }
@@ -432,16 +415,12 @@
           renderAll();
           return;
         }
-      } catch (e) {
-        console.warn("GitHub API fetch fallback:", e);
-      }
+      } catch (e) {}
     }
 
     try {
       const res = await fetch("./exam_data.json?t=" + Date.now());
-      if (res.ok) {
-        data = normalizeLoadedData(await res.json());
-      }
+      if (res.ok) data = normalizeLoadedData(await res.json());
     } catch (e) {}
     renderAll();
   }
@@ -449,11 +428,11 @@
   async function pushToGithub(commitMsg) {
     const cfg = saveGithubConfig();
     if (!cfg.owner || !cfg.repo || !cfg.token) {
-      setSyncStatus("⚠ Saved in browser only — paste your GitHub Token above to auto-update GitHub.", "sync-err");
+      setSyncStatus("⚠ GitHub Token missing — open 'GitHub Settings' to save your token.", "sync-err");
       return;
     }
 
-    setSyncStatus("⏳ Pushing update to GitHub repository...", "sync-busy");
+    setSyncStatus("⏳ Updating GitHub...", "sync-busy");
     const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json`;
 
     try {
@@ -492,10 +471,60 @@
       }
 
       const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      setSyncStatus(`✓ Auto-updated GitHub (${cfg.owner}/${cfg.repo}) at ${timeStr}. Live site updates in ~20s.`, "sync-ok");
+      setSyncStatus(`✓ Updated GitHub at ${timeStr}`, "sync-ok");
     } catch (err) {
-      setSyncStatus(`✖ GitHub Auto-Push Failed: ${err.message}`, "sync-err");
+      setSyncStatus(`✖ GitHub Update Failed: ${err.message}`, "sync-err");
     }
+  }
+
+  async function setExamStatus(idx, newStatus) {
+    data.exams[idx].status = newStatus;
+    renderAll();
+    await pushToGithub(`Set ${data.exams[idx].examTitle} status to ${newStatus.toUpperCase()}`);
+  }
+
+  async function toggleExamRelease(idx) {
+    data.exams[idx].resultsReleased = !data.exams[idx].resultsReleased;
+    renderAll();
+    await pushToGithub(`Toggle results release for ${data.exams[idx].examTitle}`);
+  }
+
+  async function updateExamTime(idx, newMins) {
+    const mins = parseInt(newMins, 10);
+    if (!mins || mins < 1) return;
+    data.exams[idx].durationMinutes = mins;
+    await pushToGithub(`Update time limit for ${data.exams[idx].examTitle}`);
+  }
+
+  async function createNewExam() {
+    const title = prompt("New Exam Title:", `BUDDIESHALL Mock Test 0${data.exams.length + 1}`);
+    if (!title) return;
+    const mins = parseInt(prompt("Exam Time Limit (in minutes):", "30"), 10) || 30;
+    data.exams.push({
+      examId: "EXAM_" + String(Date.now()).slice(-5),
+      examTitle: title.trim(),
+      durationMinutes: mins,
+      maxTabWarnings: 3,
+      status: "draft", // Starts safely as Draft until you click Live
+      resultsReleased: false,
+      questions: []
+    });
+    selectedExamIdx = data.exams.length - 1;
+    renderAll();
+    await pushToGithub(`Create draft exam: ${title.trim()}`);
+  }
+
+  async function deleteExam(idx) {
+    if (data.exams.length <= 1) {
+      alert("At least one exam must remain.");
+      return;
+    }
+    const ex = data.exams[idx];
+    if (!confirm(`Delete "${ex.examTitle}"?`)) return;
+    data.exams.splice(idx, 1);
+    selectedExamIdx = 0;
+    renderAll();
+    await pushToGithub(`Delete exam: ${ex.examTitle}`);
   }
 
   function switchActiveExam() {
@@ -503,94 +532,68 @@
     renderAll();
   }
 
-  async function createNewExam() {
-    const title = prompt("Enter Title for the New Examination:", `BUDDIESHALL Mock Test 0${data.exams.length + 1}`);
-    if (!title) return;
-    const newId = "EXAM_" + String(Date.now()).slice(-5);
-    data.exams.push({
-      examId: newId,
-      examTitle: title.trim(),
-      durationMinutes: 30,
-      maxTabWarnings: 3,
-      resultsReleased: false,
-      questions: []
-    });
-    selectedExamIdx = data.exams.length - 1;
-    renderAll();
-    await pushToGithub(`Create new exam: ${title.trim()}`);
-  }
-
-  async function deleteCurrentExam() {
-    if (data.exams.length <= 1) {
-      alert("At least one exam must remain in the portal.");
-      return;
-    }
-    const ex = data.exams[selectedExamIdx];
-    if (!confirm(`Delete "${ex.examTitle}" and all its questions?`)) return;
-    data.exams.splice(selectedExamIdx, 1);
-    selectedExamIdx = 0;
-    renderAll();
-    await pushToGithub(`Delete exam: ${ex.examTitle}`);
-  }
-
-  async function toggleResultRelease() {
-    const ex = data.exams[selectedExamIdx];
-    ex.resultsReleased = !ex.resultsReleased;
-    renderAll();
-    await pushToGithub(ex.resultsReleased ? `Release results for ${ex.examTitle}` : `Lock results for ${ex.examTitle}`);
-  }
-
   function renderAll() {
     if (selectedExamIdx >= data.exams.length) selectedExamIdx = 0;
-    const ex = data.exams[selectedExamIdx];
 
-    // Populate Exam Selector Dropdown
+    // 1. Render Exams Table with Live / Draft / Closed Buttons
+    const examsBody = document.getElementById("examsTableBody");
+    examsBody.innerHTML = "";
+    data.exams.forEach((ex, idx) => {
+      const st = ex.status || "live";
+      examsBody.innerHTML += `
+        <tr>
+          <td><strong>${ex.examTitle}</strong></td>
+          <td>
+            <input type="number" value="${ex.durationMinutes}" min="1" style="width:65px; padding:4px;" onchange="updateExamTime(${idx}, this.value)" /> mins
+          </td>
+          <td>${ex.questions.length} Qs</td>
+          <td>
+            <div class="state-group">
+              <button class="btn-state ${st === 'live' ? 'active-live' : ''}" onclick="setExamStatus(${idx}, 'live')">Live</button>
+              <button class="btn-state ${st === 'draft' ? 'active-draft' : ''}" onclick="setExamStatus(${idx}, 'draft')">Draft</button>
+              <button class="btn-state ${st === 'closed' ? 'active-closed' : ''}" onclick="setExamStatus(${idx}, 'closed')">Closed</button>
+            </div>
+          </td>
+          <td>
+            <button class="btn-sm ${ex.resultsReleased ? 'btn-success' : 'btn-state'}" onclick="toggleExamRelease(${idx})">
+              ${ex.resultsReleased ? '✓ Released' : '🔒 Locked'}
+            </button>
+          </td>
+          <td>
+            <button class="btn-primary btn-sm" onclick="selectedExamIdx=${idx}; renderAll();">Edit Qs</button>
+            <button class="btn-danger btn-sm" onclick="deleteExam(${idx})">Delete</button>
+          </td>
+        </tr>
+      `;
+    });
+
+    // 2. Populate Question Selector & Table
     const sel = document.getElementById("examSelector");
     sel.innerHTML = "";
-    data.exams.forEach((item, idx) => {
+    data.exams.forEach((ex, idx) => {
       const opt = document.createElement("option");
       opt.value = idx;
-      opt.textContent = `${item.examTitle} (${item.questions.length} Qs — ${item.resultsReleased ? "Released" : "Locked"})`;
+      opt.textContent = ex.examTitle;
       if (idx === selectedExamIdx) opt.selected = true;
       sel.appendChild(opt);
     });
 
-    // Release UI
-    const badge = document.getElementById("releaseBadge");
-    const btn = document.getElementById("toggleReleaseBtn");
-    if (ex.resultsReleased) {
-      badge.textContent = "RELEASED (Visible on Student Results Page)";
-      badge.className = "status-pill pill-released";
-      btn.textContent = "🔒 Lock Results Again";
-      btn.className = "btn-release-off";
-    } else {
-      badge.textContent = "LOCKED (Hidden from Students)";
-      badge.className = "status-pill pill-locked";
-      btn.textContent = "🔓 Release Results & Answers";
-      btn.className = "btn-release-on";
-    }
-
-    document.getElementById("cfgTitle").value = ex.examTitle || "";
-    document.getElementById("cfgDuration").value = ex.durationMinutes || 30;
-    document.getElementById("cfgWarnings").value = ex.maxTabWarnings || 3;
-    document.getElementById("qBankHeading").textContent = `2. Question Bank — ${ex.examTitle}`;
-
-    // Render Questions for Active Exam
+    const activeExam = data.exams[selectedExamIdx];
     const qBody = document.getElementById("qTableBody");
     qBody.innerHTML = "";
-    (ex.questions || []).forEach((q, idx) => {
+    (activeExam.questions || []).forEach((q, idx) => {
       qBody.innerHTML += `
         <tr>
           <td>${idx + 1}</td>
           <td>${q.section}</td>
           <td>${q.q}</td>
           <td>+${q.pos} / -${q.neg}</td>
-          <td><button class="btn-danger" onclick="removeQuestion(${idx})">Delete</button></td>
+          <td><button class="btn-danger btn-sm" onclick="removeQuestion(${idx})">Delete</button></td>
         </tr>
       `;
     });
 
-    // Render Candidates
+    // 3. Render Candidates Table
     const cBody = document.getElementById("candTableBody");
     cBody.innerHTML = "";
     (data.candidates || []).forEach((c, idx) => {
@@ -601,19 +604,10 @@
           <td>${c.name}</td>
           <td>${c.dob || "-"}</td>
           <td>${c.center || "-"}</td>
-          <td><button class="btn-danger" onclick="removeCandidate(${idx})">Delete</button></td>
+          <td><button class="btn-danger btn-sm" onclick="removeCandidate(${idx})">Delete</button></td>
         </tr>
       `;
     });
-  }
-
-  async function syncExamSettingsAndPush() {
-    const ex = data.exams[selectedExamIdx];
-    ex.examTitle = document.getElementById("cfgTitle").value.trim();
-    ex.durationMinutes = parseInt(document.getElementById("cfgDuration").value, 10) || 30;
-    ex.maxTabWarnings = parseInt(document.getElementById("cfgWarnings").value, 10) || 3;
-    renderAll();
-    await pushToGithub(`Update settings for ${ex.examTitle}`);
   }
 
   function compressPhotoToBase64(file) {
@@ -666,7 +660,7 @@
     document.getElementById("cPhotoFile").value = "";
     renderAll();
 
-    await pushToGithub(`Add candidate ${id} (${name})`);
+    await pushToGithub(`Add candidate ${id}`);
   }
 
   async function removeCandidate(idx) {
@@ -690,7 +684,7 @@
     const correctIdx = parseInt(document.getElementById("qCorrect").value, 10);
 
     if (!q || options.some(o => !o)) {
-      alert("Please fill in the question and all 4 options.");
+      alert("Fill in the question and all 4 options.");
       return;
     }
 
@@ -710,15 +704,7 @@
     const ex = data.exams[selectedExamIdx];
     ex.questions.splice(idx, 1);
     renderAll();
-    await pushToGithub(`Remove question #${idx + 1} from ${ex.examTitle}`);
-  }
-
-  function exportExamJson() {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "exam_data.json";
-    a.click();
+    await pushToGithub(`Remove question #${idx + 1}`);
   }
 </script>
 </body>
