@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NTA CBT Exam Portal</title>
+  <style>
+    :root {
+      --nta-blue: #1e4b8f;
+      --nta-dark: #143363;
+      --bg-gray: #f2f4f7;
+      --border: #d0d7de;
+      --answered: #28a745;
+      --not-answered: #dc3545;
+      --not-visited: #e9ecef;
+      --marked: #6f42c1;
+      --marked-answered: #5a32a3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body { background: var(--bg-gray); color: #222; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Top Header */
+    header {
+      background: var(--nta-blue);
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #f59e0b;
+    }
+    .exam-title { font-size: 18px; font-weight: bold; }
+    .candidate-box { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .timer-badge {
+      background: #0f2952;
+      border: 1px solid #4c7bc2;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 16px;
+      color: #ffdd57;
+    }
+    .timer-badge.danger { background: #991b1b; color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.7; } }
+
+    /* Sub-bar: Sections & Autosave status */
+    .sub-bar {
+      background: #fff;
+      padding: 8px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sections { display: flex; gap: 8px; }
+    .sec-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--nta-blue);
+      background: #fff;
+      color: var(--nta-blue);
+      font-weight: bold;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .sec-btn.active { background: var(--nta-blue); color: #fff; }
+    .autosave-status { font-size: 12px; color: #15803d; font-weight: bold; }
+
+    /* Main Split Workspace */
+    .main-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      overflow: hidden;
+    }
+
+    /* Left Question Area */
+    .question-pane {
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+    .q-header {
+      padding: 12px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .marks-info { font-size: 13px; color: #475569; }
+    .marks-info span.pos { color: #16a34a; font-weight: bold; }
+    .marks-info span.neg { color: #dc2626; font-weight: bold; }
+
+    .q-body { padding: 22px; flex: 1; font-size: 16px; line-height: 1.6; }
+    .q-text { margin-bottom: 20px; font-weight: 500; }
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .option-item:hover { background: #f1f5f9; }
+    .option-item.selected { border-color: var(--nta-blue); background: #eff6ff; font-weight: bold; }
+    .option-item input { transform: scale(1.2); cursor: pointer; }
+
+    /* Bottom Action Footer */
+    .q-footer {
+      padding: 12px 20px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    button.action-btn {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-save-next { background: #28a745; }
+    .btn-save-mark { background: #6f42c1; }
+    .btn-mark-next { background: #0284c7; }
+    .btn-clear { background: #64748b; }
+    .btn-nav { background: #e2e8f0; color: #1e293b !important; border: 1px solid #cbd5e1 !important; }
+    .btn-submit { background: #dc2626; padding: 10px 18px; font-size: 14px; }
+
+    /* Right Palette Sidebar */
+    .sidebar {
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+      background: #fff;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .badge-icon {
+      width: 24px; height: 24px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: bold; border-radius: 4px;
+    }
+    .st-not-visited { background: var(--not-visited); color: #333; border: 1px solid #adb5bd; }
+    .st-not-answered { background: var(--not-answered); color: #fff; border-radius: 4px 4px 12px 12px; }
+    .st-answered { background: var(--answered); color: #fff; border-radius: 12px 12px 4px 4px; }
+    .st-marked { background: var(--marked); color: #fff; border-radius: 50%; }
+    .st-marked-answered { background: var(--marked-answered); color: #fff; border-radius: 50%; position: relative; }
+    .st-marked-answered::after {
+      content: "✓"; position: absolute; bottom: -2px; right: -2px;
+      background: #22c55e; color: #fff; font-size: 9px; width: 12px; height: 12px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+
+    .palette-title { font-weight: bold; font-size: 14px; margin-bottom: 8px; color: var(--nta-dark); }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      background: #fff;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    .pal-btn {
+      height: 36px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .pal-btn.current { outline: 2px solid #000; outline-offset: 1px; }
+
+    /* Modal Screens (Start / Result / Custom JSON) */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
+      display: flex; align-items: center; justify-content: center; z-index: 100;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff; max-width: 680px; width: 100%; border-radius: 8px;
+      padding: 24px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+    }
+    .modal-card h2 { color: var(--nta-blue); margin-bottom: 12px; }
+    .input-row { display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+    .input-row input, .input-row textarea {
+      width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px;
+    }
+    table.summary-tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+    table.summary-tbl th, table.summary-tbl td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+    table.summary-tbl th { background: #f1f5f9; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      body { height: auto; overflow: auto; }
+      .main-container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- START / CANDIDATE LOGIN MODAL -->
+<div id="startModal" class="overlay">
+  <div class="modal-card">
+    <h2>NTA CBT Mock Examination Portal</h2>
+    <p style="font-size:14px; color:#475569; margin-bottom:12px;">
+      General Instructions: Your answers and remaining time are <strong>auto-saved locally</strong> after every click. Even if you close or refresh the tab, you can resume right where you left off.
+    </p>
+    <div class="input-row">
+      <input type="text" id="candName" placeholder="Candidate Full Name (e.g., Kavin S)" />
+      <input type="text" id="candRoll" placeholder="Application / Roll Number (e.g., 260410089)" />
+    </div>
+    <div class="input-row">
+      <label style="font-size:13px; font-weight:bold;">Exam Duration (Minutes):</label>
+      <input type="number" id="examDurationInput" value="30" min="1" max="300" />
+    </div>
+    <details style="margin: 10px 0; font-size: 13px;">
+      <summary style="cursor:pointer; color:var(--nta-blue); font-weight:bold;">Optional: Load Custom Question Paper (JSON)</summary>
+      <p style="margin:6px 0; color:#64748b;">Paste a JSON array of questions or leave blank to use the built-in sample paper.</p>
+      <textarea id="customJsonInput" rows="5" placeholder='[{"section":"Aptitude","q":"2 + 2 = ?","options":["3","4","5","6"],"answer":1,"pos":4,"neg":1}]'></textarea>
+    </details>
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="action-btn btn-save-next" style="font-size:15px; padding:11px 22px;" onclick="startNewExam()">Start New Test</button>
+      <button id="resumeBtn" class="action-btn btn-mark-next hidden" style="font-size:15px; padding:11px 22px;" onclick="resumeSavedExam()">Resume Saved Attempt</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCORECARD MODAL -->
+<div id="resultModal" class="overlay hidden">
+  <div class="modal-card">
+    <h2>Examination Scorecard & Response Sheet</h2>
+    <div id="resultMeta" style="font-size:14px; margin-bottom:10px; color:#334155;"></div>
+    <table class="summary-tbl" id="scoreTable"></table>
+    <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+      <button class="action-btn btn-save-next" onclick="downloadResponseCSV()">Download Response Sheet (.CSV)</button>
+      <button class="action-btn btn-clear" onclick="resetAllStorage()">Start Fresh Exam</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOP HEADER -->
+<header>
+  <div class="exam-title">NTA Computer Based Test (CBT)</div>
+  <div class="candidate-box">
+    <div>
+      <div id="dispName" style="font-weight:bold;">Candidate</div>
+      <div id="dispRoll" style="font-size:12px; opacity:0.9;">Roll: ---</div>
+    </div>
+    <div id="timerBox" class="timer-badge">Time Left: 00:00</div>
+  </div>
+</header>
+
+<!-- SECTION TABS + AUTOSAVE INDICATOR -->
+<div class="sub-bar">
+  <div class="sections" id="sectionTabs"></div>
+  <div class="autosave-status" id="autosaveStatus">● Auto-saved</div>
+</div>
+
+<!-- MAIN EXAM WORKSPACE -->
+<div class="main-container">
+  <!-- LEFT: QUESTION VIEW -->
+  <div class="question-pane">
+    <div class="q-header">
+      <div id="qNumberLabel">Question 1</div>
+      <div class="marks-info" id="qMarksLabel">
+        Marks: <span class="pos">+4</span> | Negative: <span class="neg">-1</span>
+      </div>
+    </div>
+
+    <div class="q-body">
+      <div class="q-text" id="qText">Loading question...</div>
+      <div class="options-list" id="optionsList"></div>
+    </div>
+
+    <div class="q-footer">
+      <div class="btn-group">
+        <button class="action-btn btn-save-next" onclick="handleSaveAndNext()">Save & Next</button>
+        <button class="action-btn btn-save-mark" onclick="handleSaveAndMark()">Save & Mark for Review</button>
+        <button class="action-btn btn-mark-next" onclick="handleMarkAndNext()">Mark for Review & Next</button>
+        <button class="action-btn btn-clear" onclick="handleClearResponse()">Clear Response</button>
+      </div>
+      <div class="btn-group">
+        <button class="action-btn btn-nav" onclick="goPrev()">« Back</button>
+        <button class="action-btn btn-nav" onclick="goNext()">Next »</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: QUESTION PALETTE -->
+  <div class="sidebar">
+    <div class="legend">
+      <div class="legend-item"><span class="badge-icon st-not-visited" id="cntNotVisited">0</span> Not Visited</div>
+      <div class="legend-item"><span class="badge-icon st-not-answered" id="cntNotAnswered">0</span> Not Answered</div>
+      <div class="legend-item"><span class="badge-icon st-answered" id="cntAnswered">0</span> Answered</div>
+      <div class="legend-item"><span class="badge-icon st-marked" id="cntMarked">0</span> Marked</div>
+      <div class="legend-item" style="grid-column: span 2;">
+        <span class="badge-icon st-marked-answered" id="cntMarkedAns">0</span> Answered & Marked for Review
+      </div>
+    </div>
+
+    <div class="palette-title" id="paletteSectionTitle">Question Palette</div>
+    <div class="palette-grid" id="paletteGrid"></div>
+
+    <button class="action-btn btn-submit" style="width:100%; margin-top:auto;" onclick="confirmSubmit()">
+      Submit Examination
+    </button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "nta_cbt_exam_state_v1";
+
+  // Default Sample Questions (Easily replaceable via JSON box or directly in code)
+  const DEFAULT_QUESTIONS = [
+    {
+      section: "Quantitative Aptitude",
+      q: "If the mean of 5 observations x, x+2, x+4, x+6, and x+8 is 11, what is the mean of the last three observations?",
+      options: ["11", "13", "15", "17"],
+      answer: 1, // 0-indexed ("13")
+      pos: 4,
+      neg: 1
+    },
+    {
+      section: "Quantitative Aptitude",
+      q: "A train 150 meters long passes a pole in 15 seconds. What is the speed of the train in km/hr?",
+      options: ["36 km/hr", "45 km/hr", "54 km/hr", "60 km/hr"],
+      answer: 0,
+      pos: 4,
+      neg: 1
+    },
+    {
+      section: "Data Interpretation",
+      q: "In a survey of 200 students, 120 study Analytics, 90 study Sustainability, and 40 study both. How many study neither?",
+      options: ["10", "20", "30", "40"],
+      answer: 2,
+      pos: 4,
+      neg: 1
+    },
+    {
+      section: "Data Interpretation",
+      q: "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
+      options: ["Arithmetic Mean", "Median", "Range", "Standard Deviation"],
+      answer: 1,
+      pos: 4,
+      neg: 1
+    },
+    {
+      section: "General Awareness",
+      q: "Which protocol is primarily used to securely transfer hypertext over the web using TLS encryption?",
+      options: ["FTP", "SMTP", "HTTPS", "SNMP"],
+      answer: 2,
+      pos: 4,
+      neg: 1
+    }
+  ];
+
+  // Application State
+  let state = {
+    candidateName: "Candidate",
+    candidateRoll: "000000",
+    questions: [],
+    currentIndex: 0,
+    remainingSeconds: 1800,
+    responses: [], // { selected: null | number, status: 'not-visited' | 'not-answered' | 'answered' | 'marked' | 'marked-answered' }
+    submitted: false
+  };
+
+  let timerInterval = null;
+
+  // Check if a saved attempt exists in localStorage on page load
+  window.onload = () => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && !parsed.submitted && parsed.questions && parsed.questions.length > 0) {
+          document.getElementById("resumeBtn").classList.remove("hidden");
+        }
+      } catch (e) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+  };
+
+  function startNewExam() {
+    const name = document.getElementById("candName").value.trim() || "Candidate";
+    const roll = document.getElementById("candRoll").value.trim() || "2026CBT01";
+    const mins = parseInt(document.getElementById("examDurationInput").value, 10) || 30;
+    const rawJson = document.getElementById("customJsonInput").value.trim();
+
+    let qList = DEFAULT_QUESTIONS;
+    if (rawJson) {
+      try {
+        const parsed = JSON.parse(rawJson);
+        if (Array.isArray(parsed) && parsed.length > 0) qList = parsed;
+      } catch (err) {
+        alert("Invalid JSON format. Please check syntax or leave blank for default questions.");
+        return;
+      }
+    }
+
+    state = {
+      candidateName: name,
+      candidateRoll: roll,
+      questions: qList,
+      currentIndex: 0,
+      remainingSeconds: mins * 60,
+      responses: qList.map((_, i) => ({
+        selected: null,
+        status: i === 0 ? "not-answered" : "not-visited"
+      })),
+      submitted: false
+    };
+
+    saveState();
+    launchExamUI();
+  }
+
+  function resumeSavedExam() {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    state = saved;
+    launchExamUI();
+  }
+
+  function launchExamUI() {
+    document.getElementById("startModal").classList.add("hidden");
+    document.getElementById("dispName").textContent = state.candidateName;
+    document.getElementById("dispRoll").textContent = "Roll No: " + state.candidateRoll;
+
+    renderSectionTabs();
+    renderQuestion();
+    renderPalette();
+    startTimer();
+  }
+
+  // Autosave to localStorage with timestamp feedback
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById("autosaveStatus").textContent = `● Auto-saved at ${now}`;
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      if (state.remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        alert("Time is up! Your test is being auto-submitted.");
+        submitExam();
+        return;
+      }
+      state.remainingSeconds--;
+      updateTimerDisplay();
+      // Autosave timer every 5 seconds so page reload keeps accurate clock
+      if (state.remainingSeconds % 5 === 0) saveState();
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const hrs = Math.floor(state.remainingSeconds / 3600);
+    const mins = Math.floor((state.remainingSeconds % 3600) / 60);
+    const secs = state.remainingSeconds % 60;
+    const formatted =
+      (hrs > 0 ? String(hrs).padStart(2, "0") + ":" : "") +
+      String(mins).padStart(2, "0") + ":" +
+      String(secs).padStart(2, "0");
+
+    const box = document.getElementById("timerBox");
+    box.textContent = "Time Left: " + formatted;
+    if (state.remainingSeconds <= 60) box.classList.add("danger");
+  }
+
+  function renderSectionTabs() {
+    const sections = [...new Set(state.questions.map(q => q.section || "General"))];
+    const container = document.getElementById("sectionTabs");
+    container.innerHTML = "";
+
+    const currentSection = state.questions[state.currentIndex].section || "General";
+    sections.forEach(sec => {
+      const btn = document.createElement("button");
+      btn.className = "sec-btn" + (sec === currentSection ? " active" : "");
+      btn.textContent = sec;
+      btn.onclick = () => {
+        const firstIdx = state.questions.findIndex(q => (q.section || "General") === sec);
+        if (firstIdx !== -1) jumpToQuestion(firstIdx);
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function renderQuestion() {
+    const idx = state.currentIndex;
+    const qObj = state.questions[idx];
+    const resp = state.responses[idx];
+
+    if (resp.status === "not-visited") {
+      resp.status = "not-answered";
+      saveState();
+    }
+
+    document.getElementById("qNumberLabel").textContent = `Question ${idx + 1} of ${state.questions.length}`;
+    document.getElementById("qMarksLabel").innerHTML =
+      `Marks: <span class="pos">+${qObj.pos ?? 4}</span> | Negative: <span class="neg">-${qObj.neg ?? 1}</span>`;
+    document.getElementById("qText").textContent = qObj.q;
+
+    const list = document.getElementById("optionsList");
+    list.innerHTML = "";
+
+    qObj.options.forEach((optText, optIdx) => {
+      const label = document.createElement("label");
+      label.className = "option-item" + (resp.selected === optIdx ? " selected" : "");
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "cbt_option";
+      radio.checked = resp.selected === optIdx;
+      radio.onchange = () => {
+        state.responses[idx].selected = optIdx;
+        saveState();
+        renderQuestion();
+      };
+
+      const span = document.createElement("span");
+      span.textContent = `(${String.fromCharCode(65 + optIdx)}) ${optText}`;
+
+      label.appendChild(radio);
+      label.appendChild(span);
+      list.appendChild(label);
+    });
+
+    renderSectionTabs();
+    renderPalette();
+  }
+
+  // NTA Button Handlers
+  function handleSaveAndNext() {
+    const resp = state.responses[state.currentIndex];
+    if (resp.selected !== null) {
+      resp.status = "answered";
+    } else {
+      resp.status = "not-answered";
+    }
+    saveState();
+    goNext();
+  }
+
+  function handleSaveAndMark() {
+    const resp = state.responses[state.currentIndex];
+    if (resp.selected === null) {
+      alert("Please select an option before using 'Save & Mark for Review'.");
+      return;
+    }
+    resp.status = "marked-answered";
+    saveState();
+    goNext();
+  }
+
+  function handleMarkAndNext() {
+    const resp = state.responses[state.currentIndex];
+    resp.status = resp.selected !== null ? "marked-answered" : "marked";
+    saveState();
+    goNext();
+  }
+
+  function handleClearResponse() {
+    const resp = state.responses[state.currentIndex];
+    resp.selected = null;
+    resp.status = "not-answered";
+    saveState();
+    renderQuestion();
+  }
+
+  function goNext() {
+    if (state.currentIndex < state.questions.length - 1) {
+      state.currentIndex++;
+      saveState();
+      renderQuestion();
+    } else {
+      renderPalette();
+    }
+  }
+
+  function goPrev() {
+    if (state.currentIndex > 0) {
+      state.currentIndex--;
+      saveState();
+      renderQuestion();
+    }
+  }
+
+  function jumpToQuestion(idx) {
+    state.currentIndex = idx;
+    saveState();
+    renderQuestion();
+  }
+
+  function renderPalette() {
+    const grid = document.getElementById("paletteGrid");
+    grid.innerHTML = "";
+
+    let counts = { "not-visited": 0, "not-answered": 0, "answered": 0, "marked": 0, "marked-answered": 0 };
+
+    state.responses.forEach((r, idx) => {
+      counts[r.status]++;
+      const btn = document.createElement("button");
+      btn.className = `pal-btn st-${r.status}` + (idx === state.currentIndex ? " current" : "");
+      btn.textContent = idx + 1;
+      btn.onclick = () => jumpToQuestion(idx);
+      grid.appendChild(btn);
+    });
+
+    document.getElementById("cntNotVisited").textContent = counts["not-visited"];
+    document.getElementById("cntNotAnswered").textContent = counts["not-answered"];
+    document.getElementById("cntAnswered").textContent = counts["answered"];
+    document.getElementById("cntMarked").textContent = counts["marked"];
+    document.getElementById("cntMarkedAns").textContent = counts["marked-answered"];
+  }
+
+  function confirmSubmit() {
+    const answeredCount = state.responses.filter(r => r.selected !== null).length;
+    const ok = confirm(
+      `Are you sure you want to submit the exam?\n\nTotal Questions: ${state.questions.length}\nAttempted: ${answeredCount}\nUnattempted: ${state.questions.length - answeredCount}`
+    );
+    if (ok) submitExam();
+  }
+
+  function submitExam() {
+    clearInterval(timerInterval);
+    state.submitted = true;
+    saveState();
+
+    let totalScore = 0, maxScore = 0, correct = 0, wrong = 0, unattempted = 0;
+
+    state.questions.forEach((q, idx) => {
+      const pos = q.pos ?? 4;
+      const neg = q.neg ?? 1;
+      maxScore += pos;
+      const sel = state.responses[idx].selected;
+
+      // Note: Per NTA rules, "Answered & Marked for Review" is evaluated!
+      if (sel === null) {
+        unattempted++;
+      } else if (sel === q.answer) {
+        correct++;
+        totalScore += pos;
+      } else {
+        wrong++;
+        totalScore -= neg;
+      }
+    });
+
+    document.getElementById("resultMeta").innerHTML =
+      `<strong>Candidate:</strong> ${state.candidateName} (${state.candidateRoll})<br>
+       <strong>Note:</strong> Questions marked as <em>"Answered & Marked for Review"</em> are included in evaluation per NTA guidelines.`;
+
+    document.getElementById("scoreTable").innerHTML = `
+      <tr><th>Metric</th><th>Value</th></tr>
+      <tr><td>Total Questions</td><td>${state.questions.length}</td></tr>
+      <tr><td>Correct Answers</td><td style="color:#16a34a; font-weight:bold;">${correct}</td></tr>
+      <tr><td>Incorrect Answers</td><td style="color:#dc2626; font-weight:bold;">${wrong}</td></tr>
+      <tr><td>Unattempted</td><td>${unattempted}</td></tr>
+      <tr><th>Final Score</th><th>${totalScore} / ${maxScore}</th></tr>
+    `;
+
+    document.getElementById("resultModal").classList.remove("hidden");
+  }
+
+  function downloadResponseCSV() {
+    let csv = "Q_No,Section,Question,Selected_Option,Correct_Option,Status,Marks_Awarded\n";
+    state.questions.forEach((q, idx) => {
+      const sel = state.responses[idx].selected;
+      const pos = q.pos ?? 4;
+      const neg = q.neg ?? 1;
+      const status = sel === null ? "Unattempted" : (sel === q.answer ? "Correct" : "Wrong");
+      const marks = sel === null ? 0 : (sel === q.answer ? pos : -neg);
+      const selText = sel !== null ? q.options[sel] : "None";
+      const corrText = q.options[q.answer];
+
+      csv += `${idx + 1},"${q.section || 'General'}","${q.q.replace(/"/g, '""')}","${selText}","${corrText}",${status},${marks}\n`;
+    });
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${state.candidateRoll}_NTA_Response_Sheet.csv`;
+    a.click();
+  }
+
+  function resetAllStorage() {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+</script>
+</body>
+</html>
