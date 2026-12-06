@@ -16,7 +16,7 @@
     }
     header a { color: #93c5fd; text-decoration: none; font-size: 14px; font-weight: bold; }
 
-    .container { max-width: 1000px; margin: 22px auto; padding: 0 16px; }
+    .container { max-width: 1060px; margin: 22px auto; padding: 0 16px; }
     .card {
       background: #fff; border: 1px solid var(--border); border-radius: 8px;
       padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
@@ -40,20 +40,27 @@
     }
     .btn-primary { background: var(--primary); font-size: 13px; padding: 9px 16px; }
     .btn-success { background: #16a34a; font-size: 13px; padding: 9px 16px; }
+    .btn-purple { background: #6f42c1; }
+    .btn-amber { background: #d97706; }
     .btn-danger { background: #dc2626; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
 
-    /* Live / Draft / Closed Status Buttons */
     .state-group { display: inline-flex; gap: 4px; }
     .btn-state { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; padding: 5px 9px; }
     .btn-state.active-live { background: #16a34a; color: #fff; border-color: #16a34a; }
     .btn-state.active-draft { background: #d97706; color: #fff; border-color: #d97706; }
     .btn-state.active-closed { background: #dc2626; color: #fff; border-color: #dc2626; }
 
-    .sync-bar {
-      padding: 8px 12px; border-radius: 5px; font-size: 13px; font-weight: bold;
-      background: #f8fafc; border: 1px solid #cbd5e1; color: #334155;
-    }
+    .pill { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
+    .pill-att { background: #dcfce7; color: #166534; }
+    .pill-abs { background: #fee2e2; color: #991b1b; }
+
+    .batch-box { background: #f8fafc; border: 1px dashed #64748b; border-radius: 6px; padding: 14px; margin-bottom: 16px; }
+    .assign-box { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px; padding: 14px; margin-top: 12px; }
+    .chk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 10px 0; }
+    .chk-item { display: flex; align-items: center; gap: 8px; background: #fff; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
+
+    .sync-bar { padding: 8px 12px; border-radius: 5px; font-size: 13px; font-weight: bold; background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; }
     .sync-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
     .sync-err { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
     .sync-busy { background: #fef9c3; border-color: #fde047; color: #854d0e; }
@@ -109,13 +116,13 @@
 
 <div class="container">
 
-  <!-- COMPACT GITHUB SYNC BAR -->
+  <!-- GITHUB SYNC BAR -->
   <div class="card" style="padding:14px 18px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <div id="syncStatusBar" class="sync-bar" style="flex:1;">Ready</div>
       <div style="display:flex; gap:8px;">
         <button class="btn-primary btn-sm" onclick="toggleGhSettings()">⚙ GitHub Settings</button>
-        <button class="btn-success btn-sm" onclick="pushToGithub('Manual sync')">🔄 Sync Now</button>
+        <button class="btn-success btn-sm" onclick="refreshAndSync()">🔄 Refresh & Sync</button>
       </div>
     </div>
     <div id="ghSettingsDrawer" class="grid-3 hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
@@ -134,57 +141,110 @@
     </div>
   </div>
 
-  <!-- 1. EXAMS LIST WITH LIVE / DRAFT / CLOSED BUTTONS -->
+  <!-- 1. MANAGE EXAMS & STUDENT ASSIGNMENT -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-      <h2 style="border:none; margin:0; padding:0;">1. Manage Exams (Live / Draft / Closed)</h2>
+      <h2 style="border:none; margin:0; padding:0;">1. Manage Exams & Assign Students</h2>
       <button class="btn-success" onclick="createNewExam()">+ Create New Exam</button>
     </div>
-    <p style="font-size:12px; color:#475569; margin-bottom:8px;">
-      <strong>Live:</strong> Visible & open for writing &nbsp;|&nbsp;
-      <strong>Draft:</strong> Hidden from students &nbsp;|&nbsp;
-      <strong>Closed:</strong> Visible on student portal, closed for writing
-    </p>
 
     <table>
       <thead>
         <tr>
           <th>Exam Title</th>
-          <th>Time Limit</th>
-          <th>Questions</th>
-          <th>Visibility Status</th>
+          <th>Time</th>
+          <th>Assigned Students</th>
+          <th>Status</th>
           <th>Answer Key</th>
           <th>Actions</th>
         </tr>
       </thead>
       <tbody id="examsTableBody"></tbody>
     </table>
+
+    <div id="assignStudentsPanel" class="assign-box hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong style="color:#1e3a8a; font-size:14px;" id="assignHeading">Assign Students to Exam</strong>
+        <button class="btn-danger btn-sm" onclick="document.getElementById('assignStudentsPanel').classList.add('hidden')">✕ Close</button>
+      </div>
+      <p style="font-size:12px; color:#334155; margin-top:4px;">
+        Leave all unchecked to allow <strong>All Registered Students</strong>, or select specific students:
+      </p>
+      <div class="chk-grid" id="assignCheckboxes"></div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn-primary btn-sm" onclick="saveAssignedStudents()">✓ Save Student Assignment & Push</button>
+        <button class="btn-amber btn-sm" onclick="clearAssignedStudents()">Allow All Students</button>
+      </div>
+    </div>
   </div>
 
-  <!-- 2. ADD QUESTIONS TO SELECTED EXAM -->
+  <!-- 2. ATTENDANCE, RANKING, PERCENTILE & MARKED RESPONSES -->
+  <div class="card" style="border-color:#93c5fd;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <h2 style="border:none; margin:0; padding:0;">2. Attendance, Rankings, Percentiles & Marked Answers</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="reportExamSelector" style="padding:7px 10px; border:1px solid var(--border); border-radius:4px; font-weight:bold;" onchange="renderAttendanceAndRanks()"></select>
+        <button class="btn-success btn-sm" onclick="downloadMasterResultsCSV()">⬇ Download Whole Results & Q&A (.CSV)</button>
+      </div>
+    </div>
+
+    <div id="attendanceSummaryLine" style="font-size:13px; color:#334155; margin-bottom:8px;"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Candidate ID</th>
+          <th>Name</th>
+          <th>Attendance</th>
+          <th>Score</th>
+          <th>Percentile</th>
+          <th>Submitted At</th>
+          <th>Marked Answers</th>
+        </tr>
+      </thead>
+      <tbody id="rankingTableBody"></tbody>
+    </table>
+
+    <!-- Individual Student Marked Answers Drawer -->
+    <div id="studentAnswersDrawer" class="assign-box hidden" style="background:#f8fafc; border-color:#cbd5e1;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong id="drawerStudentTitle" style="color:#0f172a; font-size:14px;">Student Marked Responses</strong>
+        <button class="btn-danger btn-sm" onclick="document.getElementById('studentAnswersDrawer').classList.add('hidden')">✕ Close</button>
+      </div>
+      <div id="drawerStudentBody"></div>
+    </div>
+  </div>
+
+  <!-- 3. QUESTIONS BANK + BATCH CSV UPLOAD -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-      <h2 style="border:none; margin:0; padding:0;">2. Questions Bank</h2>
+      <h2 style="border:none; margin:0; padding:0;">3. Questions Bank</h2>
       <select id="examSelector" style="padding:7px 10px; border:1px solid var(--border); border-radius:4px; font-weight:bold;" onchange="switchActiveExam()"></select>
     </div>
 
-    <div class="grid-3">
-      <div class="form-group">
-        <label>Section</label>
-        <input type="text" id="qSec" value="General" />
+    <div class="batch-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <strong style="font-size:13px; color:#0f172a;">📄 Batch Upload Questions via .CSV (Excel / Google Sheets)</strong>
+        <button class="btn-amber btn-sm" onclick="downloadSampleCSV()">⬇ Download Sample CSV Template</button>
       </div>
-      <div class="form-group">
-        <label>Positive Marks</label>
-        <input type="number" id="qPos" value="4" />
-      </div>
-      <div class="form-group">
-        <label>Negative Marks</label>
-        <input type="number" id="qNeg" value="1" />
+      <p style="font-size:12px; color:#475569; margin-bottom:8px;">
+        Columns: <code>section, question, optionA, optionB, optionC, optionD, correct (A/B/C/D), pos, neg</code>
+      </p>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <input type="file" id="csvFileInput" accept=".csv" style="font-size:13px;" />
+        <button class="btn-success btn-sm" onclick="uploadBatchCSV()">⬆ Upload CSV & Add Questions</button>
       </div>
     </div>
+
+    <div class="grid-3">
+      <div class="form-group"><label>Section</label><input type="text" id="qSec" value="General" /></div>
+      <div class="form-group"><label>Positive Marks</label><input type="number" id="qPos" value="4" /></div>
+      <div class="form-group"><label>Negative Marks</label><input type="number" id="qNeg" value="1" /></div>
+    </div>
     <div class="form-group">
-      <label>Question *</label>
-      <textarea id="qText" rows="2" placeholder="Enter question..."></textarea>
+      <label>Single Question Text *</label>
+      <textarea id="qText" rows="2" placeholder="Or add one question manually here..."></textarea>
     </div>
     <div class="grid-2">
       <div class="form-group"><label>Option A *</label><input type="text" id="opt0" /></div>
@@ -202,7 +262,7 @@
           <option value="3">Option D</option>
         </select>
       </div>
-      <button class="btn-primary" onclick="addQuestion()">+ Add Question</button>
+      <button class="btn-primary" onclick="addQuestion()">+ Add Single Question</button>
     </div>
 
     <table>
@@ -219,36 +279,18 @@
     </table>
   </div>
 
-  <!-- 3. REGISTER CANDIDATES -->
+  <!-- 4. REGISTER CANDIDATES -->
   <div class="card">
-    <h2>3. Registered Candidates</h2>
+    <h2>4. Registered Candidates</h2>
     <div class="grid-3">
-      <div class="form-group">
-        <label>Candidate ID *</label>
-        <input type="text" id="cId" placeholder="e.g., 2604102" />
-      </div>
-      <div class="form-group">
-        <label>Full Name *</label>
-        <input type="text" id="cName" placeholder="Student Name" />
-      </div>
-      <div class="form-group">
-        <label>Password *</label>
-        <input type="text" id="cPass" placeholder="Student Password" />
-      </div>
+      <div class="form-group"><label>Candidate ID *</label><input type="text" id="cId" placeholder="e.g., 2604102" /></div>
+      <div class="form-group"><label>Full Name *</label><input type="text" id="cName" placeholder="Student Name" /></div>
+      <div class="form-group"><label>Password *</label><input type="text" id="cPass" placeholder="Student Password" /></div>
     </div>
     <div class="grid-3">
-      <div class="form-group">
-        <label>Date of Birth</label>
-        <input type="text" id="cDob" placeholder="DD-MM-YYYY" />
-      </div>
-      <div class="form-group">
-        <label>Exam Center</label>
-        <input type="text" id="cCenter" value="BUDDIESHALL CBT Center - Mumbai" />
-      </div>
-      <div class="form-group">
-        <label>Candidate Photo (JPG/PNG)</label>
-        <input type="file" id="cPhotoFile" accept="image/*" />
-      </div>
+      <div class="form-group"><label>Date of Birth</label><input type="text" id="cDob" placeholder="DD-MM-YYYY" /></div>
+      <div class="form-group"><label>Exam Center</label><input type="text" id="cCenter" value="BUDDIESHALL CBT Center - Mumbai" /></div>
+      <div class="form-group"><label>Candidate Photo (JPG/PNG)</label><input type="file" id="cPhotoFile" accept="image/*" /></div>
     </div>
     <button class="btn-success" onclick="addCandidate()">+ Add Candidate</button>
 
@@ -274,7 +316,8 @@
   const GH_CFG_KEY = "buddieshall_gh_sync_config";
 
   let data = {
-    portalTitle: "BUDDIESHALL CBT Examination Portal",
+    portalTitle: "BUDDIESHALL CBT Portal",
+    syncConfig: { owner: "", repo: "", branch: "main", token: "" },
     candidates: [],
     exams: [
       {
@@ -284,11 +327,15 @@
         maxTabWarnings: 3,
         status: "live",
         resultsReleased: false,
+        assignedCandidates: [],
         questions: []
       }
     ]
   };
+  let submissions = [];
   let selectedExamIdx = 0;
+  let assigningExamIdx = 0;
+  let computedLeaderboard = [];
 
   async function sha256(str) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -312,8 +359,7 @@
   window.onload = () => {
     const host = window.location.hostname;
     const pathParts = window.location.pathname.split("/").filter(Boolean);
-    let defaultOwner = "";
-    let defaultRepo = "";
+    let defaultOwner = "", defaultRepo = "";
     if (host.endsWith(".github.io")) {
       defaultOwner = host.replace(".github.io", "");
       if (pathParts.length > 0) defaultRepo = pathParts[0];
@@ -331,8 +377,7 @@
 
   async function checkAdminLogin() {
     const val = document.getElementById("adminPassInput").value;
-    const h = await sha256(val);
-    if (h === ADMIN_PASS_HASH) {
+    if ((await sha256(val)) === ADMIN_PASS_HASH) {
       const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY) || "{}");
       const cfg = {
         owner: document.getElementById("loginGhOwner").value.trim(),
@@ -341,19 +386,17 @@
         branch: saved.branch || "main"
       };
       localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
-
       document.getElementById("ghOwner").value = cfg.owner;
       document.getElementById("ghRepo").value = cfg.repo;
       document.getElementById("ghToken").value = cfg.token;
 
-      if (cfg.token && cfg.owner && cfg.repo) {
-        setSyncStatus("✓ GitHub Auto-Sync Connected", "sync-ok");
-      } else {
-        setSyncStatus("⚠ GitHub Token not set — click 'GitHub Settings' to enable auto-push.", "sync-err");
-      }
+      setSyncStatus(
+        cfg.token && cfg.owner && cfg.repo ? "✓ GitHub Auto-Sync Connected" : "⚠ GitHub Token not set — open 'GitHub Settings'",
+        cfg.token && cfg.owner && cfg.repo ? "sync-ok" : "sync-err"
+      );
 
       document.getElementById("adminLoginModal").classList.add("hidden");
-      await loadExistingJson();
+      await loadExistingData();
     } else {
       document.getElementById("adminErr").textContent = "Incorrect administrator password.";
     }
@@ -367,9 +410,7 @@
       branch: "main"
     };
     localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
-    if (cfg.token && cfg.owner && cfg.repo) {
-      setSyncStatus("✓ GitHub settings saved permanently in this browser.", "sync-ok");
-    }
+    data.syncConfig = cfg;
     return cfg;
   }
 
@@ -388,41 +429,61 @@
         maxTabWarnings: raw.maxTabWarnings || 3,
         status: "live",
         resultsReleased: Boolean(raw.resultsReleased),
+        assignedCandidates: [],
         questions: raw.questions || []
       }];
     }
     raw.exams.forEach(e => {
       if (!e.status) e.status = "live";
+      if (!Array.isArray(e.assignedCandidates)) e.assignedCandidates = [];
     });
     if (!Array.isArray(raw.candidates)) raw.candidates = [];
     return raw;
   }
 
-  async function loadExistingJson() {
+  async function loadExistingData() {
     const cfg = saveGithubConfig();
     if (cfg.owner && cfg.repo && cfg.token) {
       try {
-        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json?ref=${cfg.branch}`;
-        const res = await fetch(apiUrl, {
-          headers: {
-            "Authorization": `Bearer ${cfg.token}`,
-            "Accept": "application/vnd.github+json"
-          }
-        });
-        if (res.ok) {
-          const fileMeta = await res.json();
-          data = normalizeLoadedData(JSON.parse(base64ToUtf8(fileMeta.content)));
-          renderAll();
-          return;
+        const [exRes, subRes] = await Promise.all([
+          fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json?ref=${cfg.branch}&t=${Date.now()}`, {
+            headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
+          }),
+          fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/submissions.json?ref=${cfg.branch}&t=${Date.now()}`, {
+            headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
+          }).catch(() => null)
+        ]);
+        if (exRes.ok) {
+          const meta = await exRes.json();
+          data = normalizeLoadedData(JSON.parse(base64ToUtf8(meta.content)));
+          data.syncConfig = cfg;
         }
+        if (subRes && subRes.ok) {
+          const sMeta = await subRes.json();
+          const parsedSub = JSON.parse(base64ToUtf8(sMeta.content));
+          submissions = Array.isArray(parsedSub.records) ? parsedSub.records : [];
+        }
+        renderAll();
+        return;
       } catch (e) {}
     }
-
     try {
-      const res = await fetch("./exam_data.json?t=" + Date.now());
-      if (res.ok) data = normalizeLoadedData(await res.json());
+      const [exRes, subRes] = await Promise.all([
+        fetch("./exam_data.json?t=" + Date.now()),
+        fetch("./submissions.json?t=" + Date.now()).catch(() => null)
+      ]);
+      if (exRes.ok) data = normalizeLoadedData(await exRes.json());
+      if (subRes && subRes.ok) {
+        const parsedSub = await subRes.json();
+        submissions = Array.isArray(parsedSub.records) ? parsedSub.records : [];
+      }
     } catch (e) {}
     renderAll();
+  }
+
+  async function refreshAndSync() {
+    await loadExistingData();
+    await pushToGithub("Sync BUDDIESHALL exam_data.json");
   }
 
   async function pushToGithub(commitMsg) {
@@ -431,100 +492,358 @@
       setSyncStatus("⚠ GitHub Token missing — open 'GitHub Settings' to save your token.", "sync-err");
       return;
     }
-
     setSyncStatus("⏳ Updating GitHub...", "sync-busy");
     const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json`;
-
     try {
-      let currentSha = null;
+      let sha = null;
       const getRes = await fetch(`${apiUrl}?ref=${cfg.branch}&t=${Date.now()}`, {
-        headers: {
-          "Authorization": `Bearer ${cfg.token}`,
-          "Accept": "application/vnd.github+json"
-        }
+        headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
       });
-      if (getRes.ok) {
-        const existing = await getRes.json();
-        currentSha = existing.sha;
-      }
+      if (getRes.ok) sha = (await getRes.json()).sha;
 
-      const payload = {
-        message: commitMsg || "Update BUDDIESHALL exam_data.json",
-        content: utf8ToBase64(JSON.stringify(data, null, 2)),
-        branch: cfg.branch
-      };
-      if (currentSha) payload.sha = currentSha;
+      const payload = { message: commitMsg || "Update exam_data.json", content: utf8ToBase64(JSON.stringify(data, null, 2)), branch: cfg.branch };
+      if (sha) payload.sha = sha;
 
       const putRes = await fetch(apiUrl, {
         method: "PUT",
-        headers: {
-          "Authorization": `Bearer ${cfg.token}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
+        headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+      if (!putRes.ok) throw new Error((await putRes.json()).message || `HTTP ${putRes.status}`);
 
-      if (!putRes.ok) {
-        const errData = await putRes.json();
-        throw new Error(errData.message || `HTTP ${putRes.status}`);
-      }
-
-      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      setSyncStatus(`✓ Updated GitHub at ${timeStr}`, "sync-ok");
+      setSyncStatus(`✓ Updated GitHub at ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`, "sync-ok");
     } catch (err) {
       setSyncStatus(`✖ GitHub Update Failed: ${err.message}`, "sync-err");
     }
   }
 
+  /* =========================================================
+     ATTENDANCE, AUTOMATIC RANKING & PERCENTILE ENGINE
+  ========================================================= */
+  async function getCorrectIdx(q, qIdx) {
+    if (typeof q.answer === "number") return q.answer;
+    if (q.answerHash) {
+      for (let i = 0; i < q.options.length; i++) {
+        if ((await sha256(`${qIdx}:${i}`)) === q.answerHash) return i;
+      }
+    }
+    return -1;
+  }
+
+  async function renderAttendanceAndRanks() {
+    const repSel = document.getElementById("reportExamSelector");
+    const exIdx = parseInt(repSel.value, 10) || 0;
+    const ex = data.exams[exIdx];
+    const tbody = document.getElementById("rankingTableBody");
+    const sumLine = document.getElementById("attendanceSummaryLine");
+    tbody.innerHTML = "";
+    computedLeaderboard = [];
+
+    if (!ex) return;
+
+    // Determine eligible candidates for this exam
+    const assigned = ex.assignedCandidates || [];
+    const eligibleStudents = assigned.length === 0
+      ? data.candidates
+      : data.candidates.filter(c => assigned.some(aid => aid.toLowerCase() === c.id.toLowerCase()));
+
+    // Pre-resolve correct option indices for this exam
+    const correctIndices = [];
+    let maxScore = 0;
+    for (let i = 0; i < ex.questions.length; i++) {
+      correctIndices.push(await getCorrectIdx(ex.questions[i], i));
+      maxScore += (ex.questions[i].pos ?? 4);
+    }
+
+    const attendedRows = [];
+    const notAttendedRows = [];
+
+    for (const cand of eligibleStudents) {
+      const sub = submissions.find(
+        r => r.examId === ex.examId && r.candidateId.toLowerCase() === cand.id.toLowerCase()
+      );
+
+      if (!sub) {
+        notAttendedRows.push({
+          candidateId: cand.id,
+          name: cand.name,
+          attended: false,
+          score: null,
+          maxScore,
+          correct: 0,
+          wrong: 0,
+          unattempted: ex.questions.length,
+          submittedAt: "—",
+          selectedOptions: [],
+          correctIndices
+        });
+      } else {
+        let score = 0, correct = 0, wrong = 0, unattempted = 0;
+        const selArr = sub.selectedOptions || [];
+        for (let qi = 0; qi < ex.questions.length; qi++) {
+          const q = ex.questions[qi];
+          const sel = selArr[qi] ?? null;
+          if (sel === null) unattempted++;
+          else if (sel === correctIndices[qi]) { correct++; score += (q.pos ?? 4); }
+          else { wrong++; score -= (q.neg ?? 1); }
+        }
+        attendedRows.push({
+          candidateId: cand.id,
+          name: cand.name,
+          attended: true,
+          score,
+          maxScore,
+          correct,
+          wrong,
+          unattempted,
+          submittedAt: sub.submittedAt || "Recorded",
+          selectedOptions: selArr,
+          correctIndices
+        });
+      }
+    }
+
+    // Sort attended students by score descending for Rank & Percentile
+    attendedRows.sort((a, b) => b.score - a.score);
+    const totalAttended = attendedRows.length;
+
+    attendedRows.forEach((row) => {
+      // Standard competition rank (ties get same rank)
+      const rank = attendedRows.findIndex(r => r.score === row.score) + 1;
+      const countLessOrEqual = attendedRows.filter(r => r.score <= row.score).length;
+      const percentile = totalAttended > 0 ? ((countLessOrEqual / totalAttended) * 100).toFixed(2) : "0.00";
+      row.rank = rank;
+      row.percentile = percentile;
+    });
+
+    computedLeaderboard = [...attendedRows, ...notAttendedRows];
+
+    sumLine.innerHTML =
+      `<strong>Eligible Students:</strong> ${eligibleStudents.length} &nbsp;|&nbsp; ` +
+      `<span style="color:#16a34a;font-weight:bold;">Attended: ${attendedRows.length}</span> &nbsp;|&nbsp; ` +
+      `<span style="color:#dc2626;font-weight:bold;">Not Attended: ${notAttendedRows.length}</span>`;
+
+    if (computedLeaderboard.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;">No candidates assigned to this exam yet.</td></tr>`;
+      return;
+    }
+
+    computedLeaderboard.forEach((row, rIdx) => {
+      if (row.attended) {
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>#${row.rank}</strong></td>
+            <td><strong>${row.candidateId}</strong></td>
+            <td>${row.name}</td>
+            <td><span class="pill pill-att">Attended</span></td>
+            <td><strong>${row.score} / ${row.maxScore}</strong> <span style="font-size:11px;color:#475569;">(✓${row.correct} ✖${row.wrong})</span></td>
+            <td><strong>${row.percentile}%</strong></td>
+            <td style="font-size:12px;">${row.submittedAt}</td>
+            <td><button class="btn-purple btn-sm" onclick="inspectStudentAnswers(${exIdx}, ${rIdx})">View Marked Answers</button></td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML += `
+          <tr style="background:#fef2f2;">
+            <td>—</td>
+            <td><strong>${row.candidateId}</strong></td>
+            <td>${row.name}</td>
+            <td><span class="pill pill-abs">Not Attended</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td><span style="font-size:12px;color:#991b1b;">No Attempt</span></td>
+          </tr>
+        `;
+      }
+    });
+  }
+
+  function inspectStudentAnswers(exIdx, rowIdx) {
+    const ex = data.exams[exIdx];
+    const row = computedLeaderboard[rowIdx];
+    if (!ex || !row || !row.attended) return;
+
+    document.getElementById("drawerStudentTitle").textContent =
+      `Marked Answers — ${row.name} (${row.candidateId}) | Rank #${row.rank} | Score: ${row.score}/${row.maxScore} (${row.percentile}%ile)`;
+
+    const body = document.getElementById("drawerStudentBody");
+    body.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Q#</th>
+            <th>Question</th>
+            <th>Marked Option</th>
+            <th>Official Correct Option</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${ex.questions.map((q, qi) => {
+            const sel = row.selectedOptions[qi] ?? null;
+            const cIdx = row.correctIndices[qi];
+            const markedText = sel !== null ? `(${String.fromCharCode(65 + sel)}) ${q.options[sel]}` : "Not Answered";
+            const corrText = cIdx >= 0 ? `(${String.fromCharCode(65 + cIdx)}) ${q.options[cIdx]}` : "N/A";
+            const status = sel === null ? "Unattempted" : (sel === cIdx ? "✓ Correct" : "✖ Wrong");
+            const color = sel === null ? "#64748b" : (sel === cIdx ? "#16a34a" : "#dc2626");
+            return `
+              <tr>
+                <td>${qi + 1}</td>
+                <td>${q.q}</td>
+                <td><strong>${markedText}</strong></td>
+                <td style="color:#16a34a;">${corrText}</td>
+                <td style="color:${color};font-weight:bold;">${status}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+    document.getElementById("studentAnswersDrawer").classList.remove("hidden");
+  }
+
+  // Export Whole Batch Result + Every Student's Question-by-Question Marked Answers
+  function downloadMasterResultsCSV() {
+    const repSel = document.getElementById("reportExamSelector");
+    const exIdx = parseInt(repSel.value, 10) || 0;
+    const ex = data.exams[exIdx];
+    if (!ex || computedLeaderboard.length === 0) return alert("No student records available to export.");
+
+    // Build dynamic headers: Summary columns + Q1_Marked, Q1_Correct, Q2_Marked, Q2_Correct...
+    const headers = [
+      "Rank", "Candidate_ID", "Candidate_Name", "Attendance_Status",
+      "Score", "Max_Score", "Percentile", "Correct_Count", "Wrong_Count", "Unattempted_Count", "Submitted_At"
+    ];
+    ex.questions.forEach((_, qi) => {
+      headers.push(`Q${qi + 1}_Question`, `Q${qi + 1}_Student_Marked`, `Q${qi + 1}_Official_Correct`);
+    });
+
+    let csv = headers.join(",") + "\n";
+
+    computedLeaderboard.forEach(row => {
+      const line = [
+        row.attended ? row.rank : "NA",
+        `"${row.candidateId}"`,
+        `"${row.name.replace(/"/g, '""')}"`,
+        row.attended ? "Attended" : "Not Attended",
+        row.attended ? row.score : 0,
+        row.maxScore,
+        row.attended ? `${row.percentile}%` : "NA",
+        row.correct,
+        row.wrong,
+        row.unattempted,
+        `"${row.submittedAt}"`
+      ];
+
+      ex.questions.forEach((q, qi) => {
+        const sel = row.attended ? (row.selectedOptions[qi] ?? null) : null;
+        const cIdx = row.correctIndices[qi];
+        const markedStr = !row.attended ? "Not Attended" : (sel !== null ? `(${String.fromCharCode(65 + sel)}) ${q.options[sel]}` : "Unattempted");
+        const corrStr = cIdx >= 0 ? `(${String.fromCharCode(65 + cIdx)}) ${q.options[cIdx]}` : "N/A";
+        line.push(
+          `"${q.q.replace(/"/g, '""')}"`,
+          `"${markedStr.replace(/"/g, '""')}"`,
+          `"${corrStr.replace(/"/g, '""')}"`
+        );
+      });
+
+      csv += line.join(",") + "\n";
+    });
+
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `${ex.examTitle.replace(/\s+/g, "_")}_Master_Results_And_Answers.csv`;
+    a.click();
+  }
+
+  /* =========================================================
+     EXAM MANAGEMENT & STUDENT ASSIGNMENT
+  ========================================================= */
   async function setExamStatus(idx, newStatus) {
     data.exams[idx].status = newStatus;
     renderAll();
-    await pushToGithub(`Set ${data.exams[idx].examTitle} status to ${newStatus.toUpperCase()}`);
+    await pushToGithub(`Set ${data.exams[idx].examTitle} to ${newStatus.toUpperCase()}`);
   }
 
   async function toggleExamRelease(idx) {
     data.exams[idx].resultsReleased = !data.exams[idx].resultsReleased;
     renderAll();
-    await pushToGithub(`Toggle results release for ${data.exams[idx].examTitle}`);
+    await pushToGithub(`Toggle release for ${data.exams[idx].examTitle}`);
   }
 
   async function updateExamTime(idx, newMins) {
-    const mins = parseInt(newMins, 10);
-    if (!mins || mins < 1) return;
-    data.exams[idx].durationMinutes = mins;
-    await pushToGithub(`Update time limit for ${data.exams[idx].examTitle}`);
+    const m = parseInt(newMins, 10);
+    if (!m || m < 1) return;
+    data.exams[idx].durationMinutes = m;
+    await pushToGithub(`Update duration for ${data.exams[idx].examTitle}`);
   }
 
   async function createNewExam() {
     const title = prompt("New Exam Title:", `BUDDIESHALL Mock Test 0${data.exams.length + 1}`);
     if (!title) return;
-    const mins = parseInt(prompt("Exam Time Limit (in minutes):", "30"), 10) || 30;
+    const mins = parseInt(prompt("Time Limit (Minutes):", "30"), 10) || 30;
     data.exams.push({
       examId: "EXAM_" + String(Date.now()).slice(-5),
       examTitle: title.trim(),
       durationMinutes: mins,
       maxTabWarnings: 3,
-      status: "draft", // Starts safely as Draft until you click Live
+      status: "draft",
       resultsReleased: false,
+      assignedCandidates: [],
       questions: []
     });
     selectedExamIdx = data.exams.length - 1;
     renderAll();
-    await pushToGithub(`Create draft exam: ${title.trim()}`);
+    await pushToGithub(`Create exam: ${title.trim()}`);
   }
 
   async function deleteExam(idx) {
-    if (data.exams.length <= 1) {
-      alert("At least one exam must remain.");
-      return;
-    }
+    if (data.exams.length <= 1) return alert("At least one exam must remain.");
     const ex = data.exams[idx];
     if (!confirm(`Delete "${ex.examTitle}"?`)) return;
     data.exams.splice(idx, 1);
     selectedExamIdx = 0;
     renderAll();
     await pushToGithub(`Delete exam: ${ex.examTitle}`);
+  }
+
+  function openAssignPanel(idx) {
+    assigningExamIdx = idx;
+    const ex = data.exams[idx];
+    const assigned = ex.assignedCandidates || [];
+    document.getElementById("assignHeading").textContent = `Assign Particular Students — ${ex.examTitle}`;
+    const box = document.getElementById("assignCheckboxes");
+
+    if (data.candidates.length === 0) {
+      box.innerHTML = `<p style="font-size:12px; color:#64748b;">No candidates registered yet.</p>`;
+    } else {
+      box.innerHTML = data.candidates.map(c => {
+        const checked = assigned.some(aid => aid.toLowerCase() === c.id.toLowerCase()) ? "checked" : "";
+        return `
+          <label class="chk-item">
+            <input type="checkbox" class="assign-chk" value="${c.id}" ${checked} />
+            <span><strong>${c.id}</strong> — ${c.name}</span>
+          </label>
+        `;
+      }).join("");
+    }
+    document.getElementById("assignStudentsPanel").classList.remove("hidden");
+  }
+
+  async function saveAssignedStudents() {
+    const selectedIds = Array.from(document.querySelectorAll(".assign-chk:checked")).map(cb => cb.value);
+    data.exams[assigningExamIdx].assignedCandidates = selectedIds;
+    document.getElementById("assignStudentsPanel").classList.add("hidden");
+    renderAll();
+    await pushToGithub(`Assign ${selectedIds.length || "all"} student(s) to ${data.exams[assigningExamIdx].examTitle}`);
+  }
+
+  async function clearAssignedStudents() {
+    data.exams[assigningExamIdx].assignedCandidates = [];
+    document.getElementById("assignStudentsPanel").classList.add("hidden");
+    renderAll();
+    await pushToGithub(`Set ${data.exams[assigningExamIdx].examTitle} open to all students`);
   }
 
   function switchActiveExam() {
@@ -535,18 +854,18 @@
   function renderAll() {
     if (selectedExamIdx >= data.exams.length) selectedExamIdx = 0;
 
-    // 1. Render Exams Table with Live / Draft / Closed Buttons
-    const examsBody = document.getElementById("examsTableBody");
-    examsBody.innerHTML = "";
-    data.exams.forEach((ex, idx) => {
+    document.getElementById("examsTableBody").innerHTML = data.exams.map((ex, idx) => {
       const st = ex.status || "live";
-      examsBody.innerHTML += `
+      const assigned = ex.assignedCandidates || [];
+      const assignText = assigned.length === 0 ? "All Students" : `${assigned.length} Selected (${assigned.join(", ")})`;
+      return `
         <tr>
-          <td><strong>${ex.examTitle}</strong></td>
+          <td><strong>${ex.examTitle}</strong><br><span style="font-size:11px;color:#64748b;">${ex.questions.length} Questions</span></td>
+          <td><input type="number" value="${ex.durationMinutes}" min="1" style="width:60px;padding:4px;" onchange="updateExamTime(${idx}, this.value)" />m</td>
           <td>
-            <input type="number" value="${ex.durationMinutes}" min="1" style="width:65px; padding:4px;" onchange="updateExamTime(${idx}, this.value)" /> mins
+            <div style="font-size:12px; margin-bottom:4px;">${assignText}</div>
+            <button class="btn-purple btn-sm" onclick="openAssignPanel(${idx})">👥 Select Students</button>
           </td>
-          <td>${ex.questions.length} Qs</td>
           <td>
             <div class="state-group">
               <button class="btn-state ${st === 'live' ? 'active-live' : ''}" onclick="setExamStatus(${idx}, 'live')">Live</button>
@@ -565,49 +884,142 @@
           </td>
         </tr>
       `;
-    });
+    }).join("");
 
-    // 2. Populate Question Selector & Table
-    const sel = document.getElementById("examSelector");
-    sel.innerHTML = "";
-    data.exams.forEach((ex, idx) => {
-      const opt = document.createElement("option");
-      opt.value = idx;
-      opt.textContent = ex.examTitle;
-      if (idx === selectedExamIdx) opt.selected = true;
-      sel.appendChild(opt);
-    });
+    const optsHtml = data.exams.map((ex, idx) => `<option value="${idx}" ${idx === selectedExamIdx ? "selected" : ""}>${ex.examTitle}</option>`).join("");
+    document.getElementById("examSelector").innerHTML = optsHtml;
+    document.getElementById("reportExamSelector").innerHTML = optsHtml;
 
     const activeExam = data.exams[selectedExamIdx];
-    const qBody = document.getElementById("qTableBody");
-    qBody.innerHTML = "";
-    (activeExam.questions || []).forEach((q, idx) => {
-      qBody.innerHTML += `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${q.section}</td>
-          <td>${q.q}</td>
-          <td>+${q.pos} / -${q.neg}</td>
-          <td><button class="btn-danger btn-sm" onclick="removeQuestion(${idx})">Delete</button></td>
-        </tr>
-      `;
-    });
+    document.getElementById("qTableBody").innerHTML = (activeExam.questions || []).map((q, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${q.section}</td>
+        <td>${q.q}</td>
+        <td>+${q.pos} / -${q.neg}</td>
+        <td><button class="btn-danger btn-sm" onclick="removeQuestion(${idx})">Delete</button></td>
+      </tr>
+    `).join("");
 
-    // 3. Render Candidates Table
-    const cBody = document.getElementById("candTableBody");
-    cBody.innerHTML = "";
-    (data.candidates || []).forEach((c, idx) => {
-      cBody.innerHTML += `
-        <tr>
-          <td><img class="thumb" src="${c.photo}" alt="Photo" /></td>
-          <td><strong>${c.id}</strong></td>
-          <td>${c.name}</td>
-          <td>${c.dob || "-"}</td>
-          <td>${c.center || "-"}</td>
-          <td><button class="btn-danger btn-sm" onclick="removeCandidate(${idx})">Delete</button></td>
-        </tr>
-      `;
-    });
+    document.getElementById("candTableBody").innerHTML = (data.candidates || []).map((c, idx) => `
+      <tr>
+        <td><img class="thumb" src="${c.photo}" alt="Photo" /></td>
+        <td><strong>${c.id}</strong></td>
+        <td>${c.name}</td>
+        <td>${c.dob || "-"}</td>
+        <td>${c.center || "-"}</td>
+        <td><button class="btn-danger btn-sm" onclick="removeCandidate(${idx})">Delete</button></td>
+      </tr>
+    `).join("");
+
+    renderAttendanceAndRanks();
+  }
+
+  /* =========================================================
+     BATCH CSV QUESTION UPLOAD + TEMPLATE DOWNLOAD
+  ========================================================= */
+  function downloadSampleCSV() {
+    const sample =
+`section,question,optionA,optionB,optionC,optionD,correct,pos,neg
+Quantitative Aptitude,"What is 15% of 200?",20,25,30,35,C,4,1
+Logical Reasoning,"Find the next number: 2, 6, 12, 20, ?",28,30,32,36,B,4,1
+General Awareness,"Which gas is most abundant in Earth's atmosphere?",Oxygen,Carbon Dioxide,Nitrogen,Hydrogen,C,4,1`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([sample], { type: "text/csv" }));
+    a.download = "BUDDIESHALL_Questions_Template.csv";
+    a.click();
+  }
+
+  function parseCSVRows(text) {
+    const rows = [];
+    let cur = "", inQuotes = false, row = [];
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === "," && !inQuotes) { row.push(cur.trim()); cur = ""; }
+      else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+        if (ch === "\r" && next === "\n") i++;
+        row.push(cur.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+        row = []; cur = "";
+      } else { cur += ch; }
+    }
+    if (cur.length > 0 || row.length > 0) {
+      row.push(cur.trim());
+      if (row.some(cell => cell !== "")) rows.push(row);
+    }
+    return rows;
+  }
+
+  async function uploadBatchCSV() {
+    const file = document.getElementById("csvFileInput").files[0];
+    if (!file) return alert("Select a .csv file first.");
+
+    const text = await file.text();
+    const rows = parseCSVRows(text);
+    if (rows.length < 2) return alert("CSV file is empty or missing data rows.");
+
+    const startIdx = rows[0][0].toLowerCase() === "section" ? 1 : 0;
+    const ex = data.exams[selectedExamIdx];
+    const mapLetter = { A: 0, B: 1, C: 2, D: 3, "0": 0, "1": 1, "2": 2, "3": 3 };
+    let addedCount = 0;
+
+    for (let i = startIdx; i < rows.length; i++) {
+      const cols = rows[i];
+      if (cols.length < 7) continue;
+      const [section, q, optA, optB, optC, optD, corrRaw, posRaw, negRaw] = cols;
+      const corrIdx = mapLetter[(corrRaw || "").toUpperCase()];
+      if (!q || !optA || !optB || !optC || !optD || corrIdx === undefined) continue;
+
+      const qIndex = ex.questions.length;
+      const answerHash = await sha256(`${qIndex}:${corrIdx}`);
+      ex.questions.push({
+        section: section || "General",
+        q,
+        options: [optA, optB, optC, optD],
+        answerHash,
+        pos: parseInt(posRaw, 10) || 4,
+        neg: parseInt(negRaw, 10) || 1
+      });
+      addedCount++;
+    }
+
+    document.getElementById("csvFileInput").value = "";
+    renderAll();
+    if (addedCount > 0) {
+      alert(`Successfully imported ${addedCount} questions into "${ex.examTitle}"!`);
+      await pushToGithub(`Batch upload ${addedCount} questions to ${ex.examTitle}`);
+    } else {
+      alert("No valid questions found. Please check the CSV template format.");
+    }
+  }
+
+  async function addQuestion() {
+    const ex = data.exams[selectedExamIdx];
+    const section = document.getElementById("qSec").value.trim() || "General";
+    const pos = parseInt(document.getElementById("qPos").value, 10) || 4;
+    const neg = parseInt(document.getElementById("qNeg").value, 10) || 1;
+    const q = document.getElementById("qText").value.trim();
+    const options = ["opt0", "opt1", "opt2", "opt3"].map(id => document.getElementById(id).value.trim());
+    const correctIdx = parseInt(document.getElementById("qCorrect").value, 10);
+
+    if (!q || options.some(o => !o)) return alert("Fill in the question and all 4 options.");
+
+    const qIndex = ex.questions.length;
+    ex.questions.push({ section, q, options, answerHash: await sha256(`${qIndex}:${correctIdx}`), pos, neg });
+
+    document.getElementById("qText").value = "";
+    ["opt0", "opt1", "opt2", "opt3"].forEach(id => document.getElementById(id).value = "");
+    renderAll();
+    await pushToGithub(`Add question #${qIndex + 1} to ${ex.examTitle}`);
+  }
+
+  async function removeQuestion(idx) {
+    const ex = data.exams[selectedExamIdx];
+    ex.questions.splice(idx, 1);
+    renderAll();
+    await pushToGithub(`Remove question #${idx + 1} from ${ex.examTitle}`);
   }
 
   function compressPhotoToBase64(file) {
@@ -618,10 +1030,8 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          canvas.width = 160;
-          canvas.height = 190;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, 160, 190);
+          canvas.width = 160; canvas.height = 190;
+          canvas.getContext("2d").drawImage(img, 0, 0, 160, 190);
           resolve(canvas.toDataURL("image/jpeg", 0.75));
         };
         img.src = e.target.result;
@@ -638,28 +1048,17 @@
     const center = document.getElementById("cCenter").value.trim();
     const file = document.getElementById("cPhotoFile").files[0];
 
-    if (!id || !name || !pass) {
-      alert("Candidate ID, Name, and Password are required.");
-      return;
-    }
-    if (data.candidates.some(c => c.id.toLowerCase() === id.toLowerCase())) {
-      alert("Candidate ID already exists!");
-      return;
-    }
+    if (!id || !name || !pass) return alert("Candidate ID, Name, and Password are required.");
+    if (data.candidates.some(c => c.id.toLowerCase() === id.toLowerCase())) return alert("Candidate ID already exists!");
 
-    const passwordHash = await sha256(pass);
-    const photoData = file
-      ? await compressPhotoToBase64(file)
-      : "https://api.dicebear.com/7.x/initials/svg?seed=" + encodeURIComponent(name);
-
-    data.candidates.push({ id, name, dob, center, passwordHash, photo: photoData });
+    const photo = file ? await compressPhotoToBase64(file) : "https://api.dicebear.com/7.x/initials/svg?seed=" + encodeURIComponent(name);
+    data.candidates.push({ id, name, dob, center, passwordHash: await sha256(pass), photo });
 
     document.getElementById("cId").value = "";
     document.getElementById("cName").value = "";
     document.getElementById("cPass").value = "";
     document.getElementById("cPhotoFile").value = "";
     renderAll();
-
     await pushToGithub(`Add candidate ${id}`);
   }
 
@@ -667,44 +1066,6 @@
     const removed = data.candidates.splice(idx, 1)[0];
     renderAll();
     await pushToGithub(`Remove candidate ${removed ? removed.id : idx}`);
-  }
-
-  async function addQuestion() {
-    const ex = data.exams[selectedExamIdx];
-    const section = document.getElementById("qSec").value.trim() || "General";
-    const pos = parseInt(document.getElementById("qPos").value, 10) || 4;
-    const neg = parseInt(document.getElementById("qNeg").value, 10) || 1;
-    const q = document.getElementById("qText").value.trim();
-    const options = [
-      document.getElementById("opt0").value.trim(),
-      document.getElementById("opt1").value.trim(),
-      document.getElementById("opt2").value.trim(),
-      document.getElementById("opt3").value.trim()
-    ];
-    const correctIdx = parseInt(document.getElementById("qCorrect").value, 10);
-
-    if (!q || options.some(o => !o)) {
-      alert("Fill in the question and all 4 options.");
-      return;
-    }
-
-    const qIndex = ex.questions.length;
-    const answerHash = await sha256(`${qIndex}:${correctIdx}`);
-
-    ex.questions.push({ section, q, options, answerHash, pos, neg });
-
-    document.getElementById("qText").value = "";
-    ["opt0", "opt1", "opt2", "opt3"].forEach(id => document.getElementById(id).value = "");
-    renderAll();
-
-    await pushToGithub(`Add question #${qIndex + 1} to ${ex.examTitle}`);
-  }
-
-  async function removeQuestion(idx) {
-    const ex = data.exams[selectedExamIdx];
-    ex.questions.splice(idx, 1);
-    renderAll();
-    await pushToGithub(`Remove question #${idx + 1}`);
   }
 </script>
 </body>
