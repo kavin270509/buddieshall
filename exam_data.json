@@ -40,7 +40,7 @@
       "durationMinutes": 20,
       "maxTabWarnings": 3,
       "status": "closed",
-      "resultsReleased": true,
+      "resultsReleased": false,
       "questions": [
         {
           "section": "General Awareness",
