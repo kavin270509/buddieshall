@@ -17,8 +17,23 @@
       --marked-answered: #5a32a3;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
-    body { background: var(--bg-gray); color: #222; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      user-select: none; /* Prevent copying question text */
+    }
+    input, textarea { user-select: text; }
+
+    body {
+      background: var(--bg-gray);
+      color: #222;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
     /* Top Header */
     header {
@@ -31,7 +46,16 @@
       border-bottom: 3px solid #f59e0b;
     }
     .exam-title { font-size: 18px; font-weight: bold; }
-    .candidate-box { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .candidate-box { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+    .warning-pill {
+      background: #7f1d1d;
+      border: 1px solid #fca5a5;
+      color: #fecaca;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
     .timer-badge {
       background: #0f2952;
       border: 1px solid #4c7bc2;
@@ -44,7 +68,7 @@
     .timer-badge.danger { background: #991b1b; color: #fff; animation: pulse 1s infinite; }
     @keyframes pulse { 50% { opacity: 0.7; } }
 
-    /* Sub-bar: Sections & Autosave status */
+    /* Sub-bar */
     .sub-bar {
       background: #fff;
       padding: 8px 20px;
@@ -52,8 +76,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .sections { display: flex; gap: 8px; }
+    .sections { display: flex; gap: 8px; flex-wrap: wrap; }
     .sec-btn {
       padding: 6px 14px;
       border: 1px solid var(--nta-blue);
@@ -195,9 +221,9 @@
     }
     .pal-btn.current { outline: 2px solid #000; outline-offset: 1px; }
 
-    /* Modal Screens (Start / Result / Custom JSON) */
+    /* Modals */
     .overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
       display: flex; align-items: center; justify-content: center; z-index: 100;
       padding: 16px;
     }
@@ -205,10 +231,14 @@
       background: #fff; max-width: 680px; width: 100%; border-radius: 8px;
       padding: 24px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
     }
-    .modal-card h2 { color: var(--nta-blue); margin-bottom: 12px; }
-    .input-row { display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+    .modal-card h2 { color: var(--nta-blue); margin-bottom: 10px; }
+    .input-row { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
     .input-row input, .input-row textarea {
       width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px;
+    }
+    .proctor-notice {
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      padding: 10px 12px; border-radius: 5px; font-size: 13px; margin-bottom: 12px;
     }
     table.summary-tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
     table.summary-tbl th, table.summary-tbl td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
@@ -221,32 +251,53 @@
     }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
 
 <!-- START / CANDIDATE LOGIN MODAL -->
 <div id="startModal" class="overlay">
   <div class="modal-card">
-    <h2>NTA CBT Mock Examination Portal</h2>
-    <p style="font-size:14px; color:#475569; margin-bottom:12px;">
-      General Instructions: Your answers and remaining time are <strong>auto-saved locally</strong> after every click. Even if you close or refresh the tab, you can resume right where you left off.
-    </p>
+    <h2 id="modalExamTitle">NTA CBT Examination Portal</h2>
+    <div id="paperLoadStatus" style="font-size:13px; color:#0284c7; font-weight:bold; margin-bottom:10px;">
+      Loading questions.json...
+    </div>
+
+    <div class="proctor-notice">
+      <strong>Proctoring & Anti-Cheating Rules:</strong>
+      <ul style="margin-left:18px; margin-top:4px; line-height:1.5;">
+        <li>The exam runs in <strong>Fullscreen Mode</strong>.</li>
+        <li>Switching tabs, minimizing the browser, or opening other apps triggers a violation warning.</li>
+        <li>Exceeding <span id="maxWarnLabel">3</span> tab-switch warnings will <strong>automatically submit</strong> your test.</li>
+        <li>Your answers & timer are auto-saved locally every click.</li>
+      </ul>
+    </div>
+
     <div class="input-row">
       <input type="text" id="candName" placeholder="Candidate Full Name (e.g., Kavin S)" />
       <input type="text" id="candRoll" placeholder="Application / Roll Number (e.g., 260410089)" />
     </div>
-    <div class="input-row">
-      <label style="font-size:13px; font-weight:bold;">Exam Duration (Minutes):</label>
-      <input type="number" id="examDurationInput" value="30" min="1" max="300" />
-    </div>
-    <details style="margin: 10px 0; font-size: 13px;">
-      <summary style="cursor:pointer; color:var(--nta-blue); font-weight:bold;">Optional: Load Custom Question Paper (JSON)</summary>
-      <p style="margin:6px 0; color:#64748b;">Paste a JSON array of questions or leave blank to use the built-in sample paper.</p>
-      <textarea id="customJsonInput" rows="5" placeholder='[{"section":"Aptitude","q":"2 + 2 = ?","options":["3","4","5","6"],"answer":1,"pos":4,"neg":1}]'></textarea>
+
+    <details style="margin: 10px 0; font-size: 13px; background:#f8fafc; padding:10px; border-radius:5px; border:1px solid #e2e8f0;">
+      <summary style="cursor:pointer; color:var(--nta-blue); font-weight:bold;">Admin Tool: Generate Hashed questions.json</summary>
+      <p style="margin:6px 0; color:#475569;">
+        Paste plain questions with <code>"answer": 0</code> (0=A, 1=B, 2=C, 3=D) below and click <strong>Convert to Secure JSON</strong> to hide answers inside <code>questions.json</code>:
+      </p>
+      <textarea id="plainJsonBuilder" rows="4" placeholder='[{"section":"Aptitude","q":"Sample?","options":["A","B","C","D"],"answer":1,"pos":4,"neg":1}]'></textarea>
+      <button class="action-btn btn-mark-next" style="margin-top:6px;" onclick="generateHashedQuestionsJson()">Convert & Download Secure questions.json</button>
     </details>
-    <div style="display:flex; gap:10px; margin-top:16px;">
-      <button class="action-btn btn-save-next" style="font-size:15px; padding:11px 22px;" onclick="startNewExam()">Start New Test</button>
+
+    <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+      <button class="action-btn btn-save-next" style="font-size:15px; padding:11px 22px;" onclick="startNewExam()">Enter Fullscreen & Start Test</button>
       <button id="resumeBtn" class="action-btn btn-mark-next hidden" style="font-size:15px; padding:11px 22px;" onclick="resumeSavedExam()">Resume Saved Attempt</button>
     </div>
+  </div>
+</div>
+
+<!-- TAB-SWITCH VIOLATION WARNING MODAL -->
+<div id="violationModal" class="overlay hidden">
+  <div class="modal-card" style="max-width:460px; border-top:6px solid #dc2626;">
+    <h2 style="color:#dc2626;">⚠ Proctoring Warning!</h2>
+    <p id="violationText" style="font-size:15px; line-height:1.5; margin:12px 0; color:#1e293b;"></p>
+    <button class="action-btn btn-submit" style="width:100%;" onclick="acknowledgeViolation()">Return to Fullscreen Exam</button>
   </div>
 </div>
 
@@ -265,8 +316,9 @@
 
 <!-- TOP HEADER -->
 <header>
-  <div class="exam-title">NTA Computer Based Test (CBT)</div>
+  <div class="exam-title" id="headerExamTitle">NTA Computer Based Test (CBT)</div>
   <div class="candidate-box">
+    <div class="warning-pill" id="warningCounterBadge">Warnings: 0 / 3</div>
     <div>
       <div id="dispName" style="font-weight:bold;">Candidate</div>
       <div id="dispRoll" style="font-size:12px; opacity:0.9;">Roll: ---</div>
@@ -283,7 +335,6 @@
 
 <!-- MAIN EXAM WORKSPACE -->
 <div class="main-container">
-  <!-- LEFT: QUESTION VIEW -->
   <div class="question-pane">
     <div class="q-header">
       <div id="qNumberLabel">Question 1</div>
@@ -323,7 +374,7 @@
       </div>
     </div>
 
-    <div class="palette-title" id="paletteSectionTitle">Question Palette</div>
+    <div class="palette-title">Question Palette</div>
     <div class="palette-grid" id="paletteGrid"></div>
 
     <button class="action-btn btn-submit" style="width:100%; margin-top:auto;" onclick="confirmSubmit()">
@@ -333,67 +384,82 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "nta_cbt_exam_state_v1";
+  const STORAGE_KEY = "nta_cbt_secure_state_v2";
 
-  // Default Sample Questions (Easily replaceable via JSON box or directly in code)
-  const DEFAULT_QUESTIONS = [
-    {
-      section: "Quantitative Aptitude",
-      q: "If the mean of 5 observations x, x+2, x+4, x+6, and x+8 is 11, what is the mean of the last three observations?",
-      options: ["11", "13", "15", "17"],
-      answer: 1, // 0-indexed ("13")
-      pos: 4,
-      neg: 1
-    },
-    {
-      section: "Quantitative Aptitude",
-      q: "A train 150 meters long passes a pole in 15 seconds. What is the speed of the train in km/hr?",
-      options: ["36 km/hr", "45 km/hr", "54 km/hr", "60 km/hr"],
-      answer: 0,
-      pos: 4,
-      neg: 1
-    },
-    {
-      section: "Data Interpretation",
-      q: "In a survey of 200 students, 120 study Analytics, 90 study Sustainability, and 40 study both. How many study neither?",
-      options: ["10", "20", "30", "40"],
-      answer: 2,
-      pos: 4,
-      neg: 1
-    },
-    {
-      section: "Data Interpretation",
-      q: "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
-      options: ["Arithmetic Mean", "Median", "Range", "Standard Deviation"],
-      answer: 1,
-      pos: 4,
-      neg: 1
-    },
-    {
-      section: "General Awareness",
-      q: "Which protocol is primarily used to securely transfer hypertext over the web using TLS encryption?",
-      options: ["FTP", "SMTP", "HTTPS", "SNMP"],
-      answer: 2,
-      pos: 4,
-      neg: 1
-    }
-  ];
+  // Fallback questions if index.html is opened locally without a server/questions.json
+  let examConfig = {
+    examTitle: "NTA Mock Examination (Fallback Paper)",
+    durationMinutes: 30,
+    maxTabWarnings: 3,
+    questions: [
+      {
+        section: "Quantitative Aptitude",
+        q: "If the mean of 5 observations x, x+2, x+4, x+6, and x+8 is 11, what is the mean of the last three observations?",
+        options: ["11", "13", "15", "17"],
+        answer: 1,
+        pos: 4,
+        neg: 1
+      },
+      {
+        section: "Data Interpretation",
+        q: "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
+        options: ["Arithmetic Mean", "Median", "Range", "Standard Deviation"],
+        answer: 1,
+        pos: 4,
+        neg: 1
+      }
+    ]
+  };
 
-  // Application State
   let state = {
+    examTitle: "",
     candidateName: "Candidate",
     candidateRoll: "000000",
     questions: [],
     currentIndex: 0,
     remainingSeconds: 1800,
-    responses: [], // { selected: null | number, status: 'not-visited' | 'not-answered' | 'answered' | 'marked' | 'marked-answered' }
+    maxTabWarnings: 3,
+    tabWarnings: 0,
+    responses: [],
+    examActive: false,
     submitted: false
   };
 
   let timerInterval = null;
 
-  // Check if a saved attempt exists in localStorage on page load
-  window.onload = () => {
+  // SHA-256 Helper using Web Crypto API (hides answer key in questions.json)
+  async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  // Load external questions.json on startup
+  window.onload = async () => {
+    try {
+      const res = await fetch("./questions.json?t=" + Date.now());
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.questions) && data.questions.length > 0) {
+          examConfig = data;
+          document.getElementById("paperLoadStatus").textContent =
+            `✓ Loaded "${examConfig.examTitle}" (${examConfig.questions.length} Questions, ${examConfig.durationMinutes} Mins)`;
+          document.getElementById("paperLoadStatus").style.color = "#15803d";
+        }
+      } else {
+        throw new Error("questions.json not found");
+      }
+    } catch (e) {
+      document.getElementById("paperLoadStatus").textContent =
+        "⚠ Could not fetch external questions.json (using built-in fallback paper).";
+      document.getElementById("paperLoadStatus").style.color = "#b45309";
+    }
+
+    document.getElementById("modalExamTitle").textContent = examConfig.examTitle || "NTA CBT Portal";
+    document.getElementById("maxWarnLabel").textContent = examConfig.maxTabWarnings || 3;
+
+    // Check for saved attempt
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       try {
@@ -401,67 +467,163 @@
         if (parsed && !parsed.submitted && parsed.questions && parsed.questions.length > 0) {
           document.getElementById("resumeBtn").classList.remove("hidden");
         }
-      } catch (e) {
+      } catch (err) {
         localStorage.removeItem(STORAGE_KEY);
       }
     }
   };
 
-  function startNewExam() {
-    const name = document.getElementById("candName").value.trim() || "Candidate";
-    const roll = document.getElementById("candRoll").value.trim() || "2026CBT01";
-    const mins = parseInt(document.getElementById("examDurationInput").value, 10) || 30;
-    const rawJson = document.getElementById("customJsonInput").value.trim();
-
-    let qList = DEFAULT_QUESTIONS;
-    if (rawJson) {
-      try {
-        const parsed = JSON.parse(rawJson);
-        if (Array.isArray(parsed) && parsed.length > 0) qList = parsed;
-      } catch (err) {
-        alert("Invalid JSON format. Please check syntax or leave blank for default questions.");
-        return;
+  // Admin Tool: Convert plain JSON with "answer": 0..3 into SHA-256 hashed questions.json
+  async function generateHashedQuestionsJson() {
+    const raw = document.getElementById("plainJsonBuilder").value.trim();
+    if (!raw) {
+      alert("Paste your plain JSON array first.");
+      return;
+    }
+    try {
+      const arr = JSON.parse(raw);
+      const hashedQuestions = [];
+      for (let i = 0; i < arr.length; i++) {
+        const item = arr[i];
+        const hash = await sha256(`${i}:${item.answer}`);
+        const { answer, ...rest } = item;
+        hashedQuestions.push({ ...rest, answerHash: hash });
       }
+      const outputObj = {
+        examTitle: "NTA CBT Examination",
+        durationMinutes: 30,
+        maxTabWarnings: 3,
+        questions: hashedQuestions
+      };
+      const blob = new Blob([JSON.stringify(outputObj, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "questions.json";
+      a.click();
+    } catch (err) {
+      alert("Invalid JSON format: " + err.message);
+    }
+  }
+
+  function requestFullScreenSafe() {
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+  }
+
+  function startNewExam() {
+    const name = document.getElementById("candName").value.trim();
+    const roll = document.getElementById("candRoll").value.trim();
+    if (!name || !roll) {
+      alert("Please enter both Candidate Name and Roll Number.");
+      return;
     }
 
     state = {
+      examTitle: examConfig.examTitle || "NTA Computer Based Test",
       candidateName: name,
       candidateRoll: roll,
-      questions: qList,
+      questions: examConfig.questions,
       currentIndex: 0,
-      remainingSeconds: mins * 60,
-      responses: qList.map((_, i) => ({
+      remainingSeconds: (examConfig.durationMinutes || 30) * 60,
+      maxTabWarnings: examConfig.maxTabWarnings || 3,
+      tabWarnings: 0,
+      responses: examConfig.questions.map((_, i) => ({
         selected: null,
         status: i === 0 ? "not-answered" : "not-visited"
       })),
+      examActive: true,
       submitted: false
     };
 
+    requestFullScreenSafe();
     saveState();
     launchExamUI();
   }
 
   function resumeSavedExam() {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    state = saved;
+    state = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    state.examActive = true;
+    requestFullScreenSafe();
     launchExamUI();
   }
 
   function launchExamUI() {
     document.getElementById("startModal").classList.add("hidden");
+    document.getElementById("headerExamTitle").textContent = state.examTitle;
     document.getElementById("dispName").textContent = state.candidateName;
     document.getElementById("dispRoll").textContent = "Roll No: " + state.candidateRoll;
+    updateWarningBadge();
 
     renderSectionTabs();
     renderQuestion();
     renderPalette();
     startTimer();
+    enableAntiCheatingListeners();
   }
 
-  // Autosave to localStorage with timestamp feedback
+  // ANTI-CHEATING PROCTORING LISTENERS
+  let proctorDebounce = false;
+  function enableAntiCheatingListeners() {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.examActive && !state.submitted) {
+        triggerTabViolation("You switched tabs or minimized the exam window.");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (state.examActive && !state.submitted) {
+        triggerTabViolation("Window focus was lost (another app or popup opened).");
+      }
+    });
+
+    // Block common keyboard shortcuts (Ctrl+C, Ctrl+V, Ctrl+U, F12, Alt+Tab attempts)
+    document.addEventListener("keydown", (e) => {
+      if (!state.examActive || state.submitted) return;
+      if (
+        (e.ctrlKey && ["c", "v", "x", "u", "s", "p"].includes(e.key.toLowerCase())) ||
+        e.key === "F12"
+      ) {
+        e.preventDefault();
+      }
+    });
+  }
+
+  function triggerTabViolation(reason) {
+    if (proctorDebounce || state.submitted) return;
+    proctorDebounce = true;
+    setTimeout(() => { proctorDebounce = false; }, 1500);
+
+    state.tabWarnings++;
+    updateWarningBadge();
+    saveState();
+
+    if (state.tabWarnings >= state.maxTabWarnings) {
+      alert(`Maximum proctoring warnings (${state.maxTabWarnings}) exceeded. Your exam is being auto-submitted.`);
+      submitExam(true);
+    } else {
+      document.getElementById("violationText").innerHTML =
+        `${reason}<br><br><strong>Warning ${state.tabWarnings} of ${state.maxTabWarnings}:</strong> If you leave the exam screen again, your test will be automatically submitted.`;
+      document.getElementById("violationModal").classList.remove("hidden");
+    }
+  }
+
+  function acknowledgeViolation() {
+    document.getElementById("violationModal").classList.add("hidden");
+    requestFullScreenSafe();
+  }
+
+  function updateWarningBadge() {
+    document.getElementById("warningCounterBadge").textContent =
+      `Warnings: ${state.tabWarnings} / ${state.maxTabWarnings}`;
+  }
+
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     document.getElementById("autosaveStatus").textContent = `● Auto-saved at ${now}`;
   }
 
@@ -472,12 +634,11 @@
       if (state.remainingSeconds <= 0) {
         clearInterval(timerInterval);
         alert("Time is up! Your test is being auto-submitted.");
-        submitExam();
+        submitExam(false);
         return;
       }
       state.remainingSeconds--;
       updateTimerDisplay();
-      // Autosave timer every 5 seconds so page reload keeps accurate clock
       if (state.remainingSeconds % 5 === 0) saveState();
     }, 1000);
   }
@@ -558,14 +719,9 @@
     renderPalette();
   }
 
-  // NTA Button Handlers
   function handleSaveAndNext() {
     const resp = state.responses[state.currentIndex];
-    if (resp.selected !== null) {
-      resp.status = "answered";
-    } else {
-      resp.status = "not-answered";
-    }
+    resp.status = resp.selected !== null ? "answered" : "not-answered";
     saveState();
     goNext();
   }
@@ -647,37 +803,78 @@
     const ok = confirm(
       `Are you sure you want to submit the exam?\n\nTotal Questions: ${state.questions.length}\nAttempted: ${answeredCount}\nUnattempted: ${state.questions.length - answeredCount}`
     );
-    if (ok) submitExam();
+    if (ok) submitExam(false);
   }
 
-  function submitExam() {
+  // Evaluates both plain "answer" and SHA-256 "answerHash"
+  async function checkAnswerCorrect(qObj, qIdx, selectedOptIdx) {
+    if (typeof qObj.answer === "number") {
+      return selectedOptIdx === qObj.answer;
+    }
+    if (qObj.answerHash) {
+      const candidateHash = await sha256(`${qIdx}:${selectedOptIdx}`);
+      return candidateHash === qObj.answerHash;
+    }
+    return false;
+  }
+
+  let evaluatedRows = [];
+
+  async function submitExam(forcedByProctor = false) {
     clearInterval(timerInterval);
+    state.examActive = false;
     state.submitted = true;
     saveState();
 
-    let totalScore = 0, maxScore = 0, correct = 0, wrong = 0, unattempted = 0;
+    document.getElementById("violationModal").classList.add("hidden");
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
 
-    state.questions.forEach((q, idx) => {
+    let totalScore = 0, maxScore = 0, correct = 0, wrong = 0, unattempted = 0;
+    evaluatedRows = [];
+
+    for (let idx = 0; idx < state.questions.length; idx++) {
+      const q = state.questions[idx];
       const pos = q.pos ?? 4;
       const neg = q.neg ?? 1;
       maxScore += pos;
       const sel = state.responses[idx].selected;
 
-      // Note: Per NTA rules, "Answered & Marked for Review" is evaluated!
+      let status = "Unattempted";
+      let marks = 0;
+
       if (sel === null) {
         unattempted++;
-      } else if (sel === q.answer) {
-        correct++;
-        totalScore += pos;
       } else {
-        wrong++;
-        totalScore -= neg;
+        const isCorrect = await checkAnswerCorrect(q, idx, sel);
+        if (isCorrect) {
+          correct++;
+          totalScore += pos;
+          status = "Correct";
+          marks = pos;
+        } else {
+          wrong++;
+          totalScore -= neg;
+          status = "Wrong";
+          marks = -neg;
+        }
       }
-    });
+
+      evaluatedRows.push({
+        qNo: idx + 1,
+        section: q.section || "General",
+        question: q.q,
+        selected: sel !== null ? q.options[sel] : "None",
+        status,
+        marks
+      });
+    }
 
     document.getElementById("resultMeta").innerHTML =
       `<strong>Candidate:</strong> ${state.candidateName} (${state.candidateRoll})<br>
-       <strong>Note:</strong> Questions marked as <em>"Answered & Marked for Review"</em> are included in evaluation per NTA guidelines.`;
+       <strong>Proctoring Warnings Recorded:</strong> ${state.tabWarnings} / ${state.maxTabWarnings}
+       ${forcedByProctor ? '<span style="color:#dc2626; font-weight:bold;">(Auto-submitted due to tab-switch violations)</span>' : ''}`;
 
     document.getElementById("scoreTable").innerHTML = `
       <tr><th>Metric</th><th>Value</th></tr>
@@ -692,17 +889,9 @@
   }
 
   function downloadResponseCSV() {
-    let csv = "Q_No,Section,Question,Selected_Option,Correct_Option,Status,Marks_Awarded\n";
-    state.questions.forEach((q, idx) => {
-      const sel = state.responses[idx].selected;
-      const pos = q.pos ?? 4;
-      const neg = q.neg ?? 1;
-      const status = sel === null ? "Unattempted" : (sel === q.answer ? "Correct" : "Wrong");
-      const marks = sel === null ? 0 : (sel === q.answer ? pos : -neg);
-      const selText = sel !== null ? q.options[sel] : "None";
-      const corrText = q.options[q.answer];
-
-      csv += `${idx + 1},"${q.section || 'General'}","${q.q.replace(/"/g, '""')}","${selText}","${corrText}",${status},${marks}\n`;
+    let csv = "Q_No,Section,Question,Selected_Option,Status,Marks_Awarded\n";
+    evaluatedRows.forEach(r => {
+      csv += `${r.qNo},"${r.section}","${r.question.replace(/"/g, '""')}","${r.selected}",${r.status},${r.marks}\n`;
     });
 
     const blob = new Blob([csv], { type: "text/csv" });
