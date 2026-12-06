@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTA CBT Exam Portal</title>
+  <title>NTA CBT Student Portal</title>
   <style>
     :root {
       --nta-blue: #1e4b8f;
@@ -17,105 +17,52 @@
       --marked-answered: #5a32a3;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      user-select: none; /* Prevent copying question text */
-    }
-    input, textarea { user-select: text; }
-
-    body {
-      background: var(--bg-gray);
-      color: #222;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; user-select: none; }
+    input { user-select: text; }
+    body { background: var(--bg-gray); color: #222; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
     /* Top Header */
     header {
-      background: var(--nta-blue);
-      color: #fff;
-      padding: 10px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: var(--nta-blue); color: #fff; padding: 10px 20px;
+      display: flex; justify-content: space-between; align-items: center;
       border-bottom: 3px solid #f59e0b;
     }
     .exam-title { font-size: 18px; font-weight: bold; }
-    .candidate-box { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+    .candidate-box { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+    .header-avatar {
+      width: 38px; height: 38px; border-radius: 4px; object-fit: cover;
+      border: 2px solid #fff; background: #fff;
+    }
     .warning-pill {
-      background: #7f1d1d;
-      border: 1px solid #fca5a5;
-      color: #fecaca;
-      padding: 5px 10px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: bold;
+      background: #7f1d1d; border: 1px solid #fca5a5; color: #fecaca;
+      padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold;
     }
     .timer-badge {
-      background: #0f2952;
-      border: 1px solid #4c7bc2;
-      padding: 6px 14px;
-      border-radius: 4px;
-      font-weight: bold;
-      font-size: 16px;
-      color: #ffdd57;
+      background: #0f2952; border: 1px solid #4c7bc2; padding: 6px 14px;
+      border-radius: 4px; font-weight: bold; font-size: 16px; color: #ffdd57;
     }
     .timer-badge.danger { background: #991b1b; color: #fff; animation: pulse 1s infinite; }
     @keyframes pulse { 50% { opacity: 0.7; } }
 
     /* Sub-bar */
     .sub-bar {
-      background: #fff;
-      padding: 8px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      background: #fff; padding: 8px 20px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
     .sections { display: flex; gap: 8px; flex-wrap: wrap; }
     .sec-btn {
-      padding: 6px 14px;
-      border: 1px solid var(--nta-blue);
-      background: #fff;
-      color: var(--nta-blue);
-      font-weight: bold;
-      border-radius: 3px;
-      cursor: pointer;
+      padding: 6px 14px; border: 1px solid var(--nta-blue); background: #fff;
+      color: var(--nta-blue); font-weight: bold; border-radius: 3px; cursor: pointer;
     }
     .sec-btn.active { background: var(--nta-blue); color: #fff; }
     .autosave-status { font-size: 12px; color: #15803d; font-weight: bold; }
 
-    /* Main Split Workspace */
-    .main-container {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 320px;
-      overflow: hidden;
-    }
-
-    /* Left Question Area */
-    .question-pane {
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--border);
-      overflow-y: auto;
-    }
+    /* Main Workspace */
+    .main-container { flex: 1; display: grid; grid-template-columns: 1fr 320px; overflow: hidden; }
+    .question-pane { background: #fff; display: flex; flex-direction: column; border-right: 1px solid var(--border); overflow-y: auto; }
     .q-header {
-      padding: 12px 20px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      font-weight: bold;
-      font-size: 15px;
+      padding: 12px 20px; background: #f8fafc; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; font-weight: bold; font-size: 15px;
     }
     .marks-info { font-size: 13px; color: #475569; }
     .marks-info span.pos { color: #16a34a; font-weight: bold; }
@@ -125,38 +72,21 @@
     .q-text { margin-bottom: 20px; font-weight: 500; }
     .options-list { display: flex; flex-direction: column; gap: 12px; }
     .option-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 15px;
-      border: 1px solid #cbd5e1;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: 0.15s;
+      display: flex; align-items: center; gap: 12px; padding: 12px 15px;
+      border: 1px solid #cbd5e1; border-radius: 5px; cursor: pointer; transition: 0.15s;
     }
     .option-item:hover { background: #f1f5f9; }
     .option-item.selected { border-color: var(--nta-blue); background: #eff6ff; font-weight: bold; }
     .option-item input { transform: scale(1.2); cursor: pointer; }
 
-    /* Bottom Action Footer */
     .q-footer {
-      padding: 12px 20px;
-      background: #f8fafc;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
+      padding: 12px 20px; background: #f8fafc; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
     }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
     button.action-btn {
-      padding: 9px 15px;
-      border: none;
-      border-radius: 4px;
-      font-weight: bold;
-      font-size: 13px;
-      cursor: pointer;
-      color: #fff;
+      padding: 9px 15px; border: none; border-radius: 4px; font-weight: bold;
+      font-size: 13px; cursor: pointer; color: #fff;
     }
     .btn-save-next { background: #28a745; }
     .btn-save-mark { background: #6f42c1; }
@@ -165,29 +95,15 @@
     .btn-nav { background: #e2e8f0; color: #1e293b !important; border: 1px solid #cbd5e1 !important; }
     .btn-submit { background: #dc2626; padding: 10px 18px; font-size: 14px; }
 
-    /* Right Palette Sidebar */
-    .sidebar {
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      padding: 14px;
-      overflow-y: auto;
-    }
+    /* Right Palette */
+    .sidebar { background: #f8fafc; display: flex; flex-direction: column; padding: 14px; overflow-y: auto; }
     .legend {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 12px;
-      background: #fff;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px;
+      background: #fff; padding: 10px; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 14px;
     }
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .badge-icon {
-      width: 24px; height: 24px;
-      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
       font-size: 11px; font-weight: bold; border-radius: 4px;
     }
     .st-not-visited { background: var(--not-visited); color: #333; border: 1px solid #adb5bd; }
@@ -196,50 +112,50 @@
     .st-marked { background: var(--marked); color: #fff; border-radius: 50%; }
     .st-marked-answered { background: var(--marked-answered); color: #fff; border-radius: 50%; position: relative; }
     .st-marked-answered::after {
-      content: "✓"; position: absolute; bottom: -2px; right: -2px;
-      background: #22c55e; color: #fff; font-size: 9px; width: 12px; height: 12px;
-      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      content: "✓"; position: absolute; bottom: -2px; right: -2px; background: #22c55e; color: #fff;
+      font-size: 9px; width: 12px; height: 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     }
 
     .palette-title { font-weight: bold; font-size: 14px; margin-bottom: 8px; color: var(--nta-dark); }
     .palette-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      background: #fff;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+      background: #fff; padding: 12px; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 16px;
     }
-    .pal-btn {
-      height: 36px;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 13px;
-    }
+    .pal-btn { height: 36px; border: none; font-weight: bold; cursor: pointer; font-size: 13px; }
     .pal-btn.current { outline: 2px solid #000; outline-offset: 1px; }
 
-    /* Modals */
+    /* Modals & Login Card */
     .overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
-      display: flex; align-items: center; justify-content: center; z-index: 100;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9);
+      display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
     .modal-card {
-      background: #fff; max-width: 680px; width: 100%; border-radius: 8px;
-      padding: 24px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+      background: #fff; max-width: 560px; width: 100%; border-radius: 8px;
+      padding: 26px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
     }
     .modal-card h2 { color: var(--nta-blue); margin-bottom: 10px; }
-    .input-row { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
-    .input-row input, .input-row textarea {
-      width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px;
+    .form-group { margin: 12px 0; }
+    .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #334155; }
+    .form-group input {
+      width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 15px;
     }
+    .error-msg { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 8px; }
+
+    /* Identity Verification Box */
+    .id-verify-box {
+      display: flex; gap: 18px; align-items: center; background: #f8fafc;
+      border: 2px solid var(--nta-blue); border-radius: 8px; padding: 16px; margin: 14px 0;
+    }
+    .id-photo-large {
+      width: 115px; height: 135px; object-fit: cover; border-radius: 6px;
+      border: 2px solid #94a3b8; background: #fff; flex-shrink: 0;
+    }
+    .id-details p { font-size: 14px; margin-bottom: 6px; color: #1e293b; }
     .proctor-notice {
       background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
-      padding: 10px 12px; border-radius: 5px; font-size: 13px; margin-bottom: 12px;
+      padding: 10px 12px; border-radius: 5px; font-size: 13px; margin: 12px 0;
     }
+
     table.summary-tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
     table.summary-tbl th, table.summary-tbl td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
     table.summary-tbl th { background: #f1f5f9; }
@@ -248,53 +164,80 @@
     @media (max-width: 820px) {
       body { height: auto; overflow: auto; }
       .main-container { grid-template-columns: 1fr; }
+      .id-verify-box { flex-direction: column; text-align: center; }
     }
   </style>
 </head>
 <body oncontextmenu="return false;">
 
-<!-- START / CANDIDATE LOGIN MODAL -->
-<div id="startModal" class="overlay">
+<!-- STEP 1: CANDIDATE LOGIN MODAL -->
+<div id="loginModal" class="overlay">
   <div class="modal-card">
-    <h2 id="modalExamTitle">NTA CBT Examination Portal</h2>
-    <div id="paperLoadStatus" style="font-size:13px; color:#0284c7; font-weight:bold; margin-bottom:10px;">
-      Loading questions.json...
+    <h2 id="loginExamTitle">NTA CBT Candidate Login</h2>
+    <div id="loadStatus" style="font-size:13px; color:#0284c7; font-weight:bold; margin-bottom:12px;">
+      Connecting to exam server...
     </div>
 
-    <div class="proctor-notice">
-      <strong>Proctoring & Anti-Cheating Rules:</strong>
-      <ul style="margin-left:18px; margin-top:4px; line-height:1.5;">
-        <li>The exam runs in <strong>Fullscreen Mode</strong>.</li>
-        <li>Switching tabs, minimizing the browser, or opening other apps triggers a violation warning.</li>
-        <li>Exceeding <span id="maxWarnLabel">3</span> tab-switch warnings will <strong>automatically submit</strong> your test.</li>
-        <li>Your answers & timer are auto-saved locally every click.</li>
-      </ul>
+    <div class="form-group">
+      <label for="loginId">Candidate ID / Roll Number</label>
+      <input type="text" id="loginId" placeholder="Enter Candidate ID (e.g., 2604101)" autocomplete="off" />
+    </div>
+    <div class="form-group">
+      <label for="loginPass">Exam Password</label>
+      <input type="password" id="loginPass" placeholder="Enter Password" />
     </div>
 
-    <div class="input-row">
-      <input type="text" id="candName" placeholder="Candidate Full Name (e.g., Kavin S)" />
-      <input type="text" id="candRoll" placeholder="Application / Roll Number (e.g., 260410089)" />
-    </div>
+    <div id="loginError" class="error-msg hidden"></div>
 
-    <details style="margin: 10px 0; font-size: 13px; background:#f8fafc; padding:10px; border-radius:5px; border:1px solid #e2e8f0;">
-      <summary style="cursor:pointer; color:var(--nta-blue); font-weight:bold;">Admin Tool: Generate Hashed questions.json</summary>
-      <p style="margin:6px 0; color:#475569;">
-        Paste plain questions with <code>"answer": 0</code> (0=A, 1=B, 2=C, 3=D) below and click <strong>Convert to Secure JSON</strong> to hide answers inside <code>questions.json</code>:
-      </p>
-      <textarea id="plainJsonBuilder" rows="4" placeholder='[{"section":"Aptitude","q":"Sample?","options":["A","B","C","D"],"answer":1,"pos":4,"neg":1}]'></textarea>
-      <button class="action-btn btn-mark-next" style="margin-top:6px;" onclick="generateHashedQuestionsJson()">Convert & Download Secure questions.json</button>
-    </details>
-
-    <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
-      <button class="action-btn btn-save-next" style="font-size:15px; padding:11px 22px;" onclick="startNewExam()">Enter Fullscreen & Start Test</button>
-      <button id="resumeBtn" class="action-btn btn-mark-next hidden" style="font-size:15px; padding:11px 22px;" onclick="resumeSavedExam()">Resume Saved Attempt</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px; flex-wrap:wrap; gap:10px;">
+      <button class="action-btn btn-save-next" style="font-size:15px; padding:11px 22px;" onclick="authenticateCandidate()">
+        Sign In & Verify Identity
+      </button>
+      <a href="admin.html" style="font-size:12px; color:#64748b; text-decoration:none;">Admin Login →</a>
     </div>
   </div>
 </div>
 
-<!-- TAB-SWITCH VIOLATION WARNING MODAL -->
+<!-- STEP 2: PHOTO IDENTITY CONFIRMATION MODAL -->
+<div id="verifyModal" class="overlay hidden">
+  <div class="modal-card">
+    <h2>Candidate Identity Verification</h2>
+    <p style="font-size:13px; color:#475569;">Please confirm that the photograph and registration details below belong to you before starting the examination.</p>
+
+    <div class="id-verify-box">
+      <img id="verifyPhoto" class="id-photo-large" src="" alt="Candidate Photo" />
+      <div class="id-details">
+        <p><strong>Candidate Name:</strong> <span id="verifyName"></span></p>
+        <p><strong>Candidate ID:</strong> <span id="verifyId"></span></p>
+        <p><strong>Date of Birth:</strong> <span id="verifyDob"></span></p>
+        <p><strong>Exam Center:</strong> <span id="verifyCenter"></span></p>
+      </div>
+    </div>
+
+    <div class="proctor-notice">
+      <strong>Strict Proctoring Rules:</strong>
+      <ul style="margin-left:18px; margin-top:4px; line-height:1.5;">
+        <li>The test launches in <strong>Fullscreen Mode</strong>.</li>
+        <li>Switching tabs or minimizing the browser records a violation. After <strong id="maxWarnText">3</strong> warnings, your test auto-submits.</li>
+        <li>Answers & remaining time are auto-saved locally on every click.</li>
+      </ul>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+      <button class="action-btn btn-save-next" style="font-size:14px; padding:11px 18px;" onclick="confirmIdentityAndStart()">
+        ✓ I Confirm My Identity & Start Exam
+      </button>
+      <button id="resumeAttemptBtn" class="action-btn btn-mark-next hidden" style="font-size:14px; padding:11px 18px;" onclick="resumeExistingAttempt()">
+        Resume Saved Attempt
+      </button>
+      <button class="action-btn btn-clear" onclick="logoutCandidate()">Not Me (Back)</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIOLATION WARNING MODAL -->
 <div id="violationModal" class="overlay hidden">
-  <div class="modal-card" style="max-width:460px; border-top:6px solid #dc2626;">
+  <div class="modal-card" style="max-width:450px; border-top:6px solid #dc2626;">
     <h2 style="color:#dc2626;">⚠ Proctoring Warning!</h2>
     <p id="violationText" style="font-size:15px; line-height:1.5; margin:12px 0; color:#1e293b;"></p>
     <button class="action-btn btn-submit" style="width:100%;" onclick="acknowledgeViolation()">Return to Fullscreen Exam</button>
@@ -303,13 +246,13 @@
 
 <!-- RESULT SCORECARD MODAL -->
 <div id="resultModal" class="overlay hidden">
-  <div class="modal-card">
+  <div class="modal-card" style="max-width:640px;">
     <h2>Examination Scorecard & Response Sheet</h2>
     <div id="resultMeta" style="font-size:14px; margin-bottom:10px; color:#334155;"></div>
     <table class="summary-tbl" id="scoreTable"></table>
     <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
       <button class="action-btn btn-save-next" onclick="downloadResponseCSV()">Download Response Sheet (.CSV)</button>
-      <button class="action-btn btn-clear" onclick="resetAllStorage()">Start Fresh Exam</button>
+      <button class="action-btn btn-clear" onclick="logoutCandidate()">Exit Portal</button>
     </div>
   </div>
 </div>
@@ -319,15 +262,16 @@
   <div class="exam-title" id="headerExamTitle">NTA Computer Based Test (CBT)</div>
   <div class="candidate-box">
     <div class="warning-pill" id="warningCounterBadge">Warnings: 0 / 3</div>
+    <img id="headerPhoto" class="header-avatar" src="" alt="Photo" />
     <div>
       <div id="dispName" style="font-weight:bold;">Candidate</div>
-      <div id="dispRoll" style="font-size:12px; opacity:0.9;">Roll: ---</div>
+      <div id="dispRoll" style="font-size:12px; opacity:0.9;">ID: ---</div>
     </div>
     <div id="timerBox" class="timer-badge">Time Left: 00:00</div>
   </div>
 </header>
 
-<!-- SECTION TABS + AUTOSAVE INDICATOR -->
+<!-- SECTION TABS -->
 <div class="sub-bar">
   <div class="sections" id="sectionTabs"></div>
   <div class="autosave-status" id="autosaveStatus">● Auto-saved</div>
@@ -362,7 +306,7 @@
     </div>
   </div>
 
-  <!-- RIGHT: QUESTION PALETTE -->
+  <!-- RIGHT PALETTE -->
   <div class="sidebar">
     <div class="legend">
       <div class="legend-item"><span class="badge-icon st-not-visited" id="cntNotVisited">0</span> Not Visited</div>
@@ -384,154 +328,118 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "nta_cbt_secure_state_v2";
-
-  // Fallback questions if index.html is opened locally without a server/questions.json
-  let examConfig = {
-    examTitle: "NTA Mock Examination (Fallback Paper)",
-    durationMinutes: 30,
-    maxTabWarnings: 3,
-    questions: [
-      {
-        section: "Quantitative Aptitude",
-        q: "If the mean of 5 observations x, x+2, x+4, x+6, and x+8 is 11, what is the mean of the last three observations?",
-        options: ["11", "13", "15", "17"],
-        answer: 1,
-        pos: 4,
-        neg: 1
-      },
-      {
-        section: "Data Interpretation",
-        q: "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
-        options: ["Arithmetic Mean", "Median", "Range", "Standard Deviation"],
-        answer: 1,
-        pos: 4,
-        neg: 1
-      }
-    ]
-  };
-
-  let state = {
-    examTitle: "",
-    candidateName: "Candidate",
-    candidateRoll: "000000",
-    questions: [],
-    currentIndex: 0,
-    remainingSeconds: 1800,
-    maxTabWarnings: 3,
-    tabWarnings: 0,
-    responses: [],
-    examActive: false,
-    submitted: false
-  };
-
+  let examData = null;
+  let verifiedCandidate = null;
+  let state = {};
   let timerInterval = null;
+  let evaluatedRows = [];
 
-  // SHA-256 Helper using Web Crypto API (hides answer key in questions.json)
   async function sha256(message) {
     const msgBuffer = new TextEncoder().encode(message);
     const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
-  // Load external questions.json on startup
   window.onload = async () => {
     try {
-      const res = await fetch("./questions.json?t=" + Date.now());
-      if (res.ok) {
-        const data = await res.json();
-        if (data && Array.isArray(data.questions) && data.questions.length > 0) {
-          examConfig = data;
-          document.getElementById("paperLoadStatus").textContent =
-            `✓ Loaded "${examConfig.examTitle}" (${examConfig.questions.length} Questions, ${examConfig.durationMinutes} Mins)`;
-          document.getElementById("paperLoadStatus").style.color = "#15803d";
-        }
-      } else {
-        throw new Error("questions.json not found");
-      }
-    } catch (e) {
-      document.getElementById("paperLoadStatus").textContent =
-        "⚠ Could not fetch external questions.json (using built-in fallback paper).";
-      document.getElementById("paperLoadStatus").style.color = "#b45309";
-    }
-
-    document.getElementById("modalExamTitle").textContent = examConfig.examTitle || "NTA CBT Portal";
-    document.getElementById("maxWarnLabel").textContent = examConfig.maxTabWarnings || 3;
-
-    // Check for saved attempt
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed && !parsed.submitted && parsed.questions && parsed.questions.length > 0) {
-          document.getElementById("resumeBtn").classList.remove("hidden");
-        }
-      } catch (err) {
-        localStorage.removeItem(STORAGE_KEY);
-      }
+      const res = await fetch("./exam_data.json?t=" + Date.now());
+      if (!res.ok) throw new Error("Could not load exam_data.json");
+      examData = await res.json();
+      document.getElementById("loginExamTitle").textContent = examData.examTitle || "NTA CBT Login";
+      document.getElementById("loadStatus").textContent =
+        `✓ Exam Ready (${examData.questions.length} Questions | ${examData.durationMinutes} Mins)`;
+      document.getElementById("loadStatus").style.color = "#15803d";
+    } catch (err) {
+      document.getElementById("loadStatus").textContent =
+        "⚠ Error loading exam_data.json. Make sure it is uploaded to your GitHub repo.";
+      document.getElementById("loadStatus").style.color = "#dc2626";
     }
   };
 
-  // Admin Tool: Convert plain JSON with "answer": 0..3 into SHA-256 hashed questions.json
-  async function generateHashedQuestionsJson() {
-    const raw = document.getElementById("plainJsonBuilder").value.trim();
-    if (!raw) {
-      alert("Paste your plain JSON array first.");
+  function getStorageKey(candId) {
+    return `nta_cbt_attempt_${candId}`;
+  }
+
+  async function authenticateCandidate() {
+    const errEl = document.getElementById("loginError");
+    errEl.classList.add("hidden");
+
+    if (!examData) {
+      errEl.textContent = "Exam configuration not loaded yet.";
+      errEl.classList.remove("hidden");
       return;
     }
-    try {
-      const arr = JSON.parse(raw);
-      const hashedQuestions = [];
-      for (let i = 0; i < arr.length; i++) {
-        const item = arr[i];
-        const hash = await sha256(`${i}:${item.answer}`);
-        const { answer, ...rest } = item;
-        hashedQuestions.push({ ...rest, answerHash: hash });
-      }
-      const outputObj = {
-        examTitle: "NTA CBT Examination",
-        durationMinutes: 30,
-        maxTabWarnings: 3,
-        questions: hashedQuestions
-      };
-      const blob = new Blob([JSON.stringify(outputObj, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "questions.json";
-      a.click();
-    } catch (err) {
-      alert("Invalid JSON format: " + err.message);
+
+    const idInput = document.getElementById("loginId").value.trim();
+    const passInput = document.getElementById("loginPass").value;
+
+    if (!idInput || !passInput) {
+      errEl.textContent = "Please enter both Candidate ID and Password.";
+      errEl.classList.remove("hidden");
+      return;
     }
+
+    const cand = (examData.candidates || []).find(c => c.id.toLowerCase() === idInput.toLowerCase());
+    if (!cand) {
+      errEl.textContent = "Invalid Candidate ID. Please check your admit card.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    const enteredHash = await sha256(passInput);
+    const valid = cand.passwordHash ? (enteredHash === cand.passwordHash) : (passInput === cand.password);
+    if (!valid) {
+      errEl.textContent = "Incorrect Password. Please try again.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    // Show Photo Verification Modal
+    verifiedCandidate = cand;
+    document.getElementById("verifyPhoto").src = cand.photo || "https://api.dicebear.com/7.x/initials/svg?seed=" + encodeURIComponent(cand.name);
+    document.getElementById("verifyName").textContent = cand.name;
+    document.getElementById("verifyId").textContent = cand.id;
+    document.getElementById("verifyDob").textContent = cand.dob || "N/A";
+    document.getElementById("verifyCenter").textContent = cand.center || "CBT Center";
+    document.getElementById("maxWarnText").textContent = examData.maxTabWarnings || 3;
+
+    // Check if this candidate already has a saved or submitted attempt
+    const savedRaw = localStorage.getItem(getStorageKey(cand.id));
+    const resumeBtn = document.getElementById("resumeAttemptBtn");
+    resumeBtn.classList.add("hidden");
+
+    if (savedRaw) {
+      const savedObj = JSON.parse(savedRaw);
+      if (savedObj && !savedObj.submitted) {
+        resumeBtn.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("loginModal").classList.add("hidden");
+    document.getElementById("verifyModal").classList.remove("hidden");
+  }
+
+  function logoutCandidate() {
+    localStorage.removeItem("active_session");
+    location.reload();
   }
 
   function requestFullScreenSafe() {
     const el = document.documentElement;
-    if (el.requestFullscreen) {
-      el.requestFullscreen().catch(() => {});
-    } else if (el.webkitRequestFullscreen) {
-      el.webkitRequestFullscreen();
-    }
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
   }
 
-  function startNewExam() {
-    const name = document.getElementById("candName").value.trim();
-    const roll = document.getElementById("candRoll").value.trim();
-    if (!name || !roll) {
-      alert("Please enter both Candidate Name and Roll Number.");
-      return;
-    }
-
+  function confirmIdentityAndStart() {
     state = {
-      examTitle: examConfig.examTitle || "NTA Computer Based Test",
-      candidateName: name,
-      candidateRoll: roll,
-      questions: examConfig.questions,
+      examTitle: examData.examTitle || "NTA Computer Based Test",
+      candidate: verifiedCandidate,
+      questions: examData.questions,
       currentIndex: 0,
-      remainingSeconds: (examConfig.durationMinutes || 30) * 60,
-      maxTabWarnings: examConfig.maxTabWarnings || 3,
+      remainingSeconds: (examData.durationMinutes || 30) * 60,
+      maxTabWarnings: examData.maxTabWarnings || 3,
       tabWarnings: 0,
-      responses: examConfig.questions.map((_, i) => ({
+      responses: examData.questions.map((_, i) => ({
         selected: null,
         status: i === 0 ? "not-answered" : "not-visited"
       })),
@@ -544,18 +452,19 @@
     launchExamUI();
   }
 
-  function resumeSavedExam() {
-    state = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  function resumeExistingAttempt() {
+    state = JSON.parse(localStorage.getItem(getStorageKey(verifiedCandidate.id)));
     state.examActive = true;
     requestFullScreenSafe();
     launchExamUI();
   }
 
   function launchExamUI() {
-    document.getElementById("startModal").classList.add("hidden");
+    document.getElementById("verifyModal").classList.add("hidden");
     document.getElementById("headerExamTitle").textContent = state.examTitle;
-    document.getElementById("dispName").textContent = state.candidateName;
-    document.getElementById("dispRoll").textContent = "Roll No: " + state.candidateRoll;
+    document.getElementById("dispName").textContent = state.candidate.name;
+    document.getElementById("dispRoll").textContent = "ID: " + state.candidate.id;
+    document.getElementById("headerPhoto").src = state.candidate.photo || "";
     updateWarningBadge();
 
     renderSectionTabs();
@@ -565,28 +474,22 @@
     enableAntiCheatingListeners();
   }
 
-  // ANTI-CHEATING PROCTORING LISTENERS
+  // Proctoring
   let proctorDebounce = false;
   function enableAntiCheatingListeners() {
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && state.examActive && !state.submitted) {
-        triggerTabViolation("You switched tabs or minimized the exam window.");
+        triggerTabViolation("You switched browser tabs or minimized the exam window.");
       }
     });
-
     window.addEventListener("blur", () => {
       if (state.examActive && !state.submitted) {
-        triggerTabViolation("Window focus was lost (another app or popup opened).");
+        triggerTabViolation("Window focus was lost (another application was opened).");
       }
     });
-
-    // Block common keyboard shortcuts (Ctrl+C, Ctrl+V, Ctrl+U, F12, Alt+Tab attempts)
     document.addEventListener("keydown", (e) => {
       if (!state.examActive || state.submitted) return;
-      if (
-        (e.ctrlKey && ["c", "v", "x", "u", "s", "p"].includes(e.key.toLowerCase())) ||
-        e.key === "F12"
-      ) {
+      if ((e.ctrlKey && ["c", "v", "x", "u", "s", "p"].includes(e.key.toLowerCase())) || e.key === "F12") {
         e.preventDefault();
       }
     });
@@ -602,11 +505,11 @@
     saveState();
 
     if (state.tabWarnings >= state.maxTabWarnings) {
-      alert(`Maximum proctoring warnings (${state.maxTabWarnings}) exceeded. Your exam is being auto-submitted.`);
+      alert(`Maximum warnings (${state.maxTabWarnings}) exceeded. Your exam is being auto-submitted.`);
       submitExam(true);
     } else {
       document.getElementById("violationText").innerHTML =
-        `${reason}<br><br><strong>Warning ${state.tabWarnings} of ${state.maxTabWarnings}:</strong> If you leave the exam screen again, your test will be automatically submitted.`;
+        `${reason}<br><br><strong>Warning ${state.tabWarnings} of ${state.maxTabWarnings}:</strong> Leaving the exam screen again will automatically submit your paper.`;
       document.getElementById("violationModal").classList.remove("hidden");
     }
   }
@@ -617,12 +520,11 @@
   }
 
   function updateWarningBadge() {
-    document.getElementById("warningCounterBadge").textContent =
-      `Warnings: ${state.tabWarnings} / ${state.maxTabWarnings}`;
+    document.getElementById("warningCounterBadge").textContent = `Warnings: ${state.tabWarnings} / ${state.maxTabWarnings}`;
   }
 
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(getStorageKey(state.candidate.id), JSON.stringify(state));
     const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     document.getElementById("autosaveStatus").textContent = `● Auto-saved at ${now}`;
   }
@@ -649,9 +551,7 @@
     const secs = state.remainingSeconds % 60;
     const formatted =
       (hrs > 0 ? String(hrs).padStart(2, "0") + ":" : "") +
-      String(mins).padStart(2, "0") + ":" +
-      String(secs).padStart(2, "0");
-
+      String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
     const box = document.getElementById("timerBox");
     box.textContent = "Time Left: " + formatted;
     if (state.remainingSeconds <= 60) box.classList.add("danger");
@@ -661,8 +561,8 @@
     const sections = [...new Set(state.questions.map(q => q.section || "General"))];
     const container = document.getElementById("sectionTabs");
     container.innerHTML = "";
-
     const currentSection = state.questions[state.currentIndex].section || "General";
+
     sections.forEach(sec => {
       const btn = document.createElement("button");
       btn.className = "sec-btn" + (sec === currentSection ? " active" : "");
@@ -729,7 +629,7 @@
   function handleSaveAndMark() {
     const resp = state.responses[state.currentIndex];
     if (resp.selected === null) {
-      alert("Please select an option before using 'Save & Mark for Review'.");
+      alert("Select an option before using 'Save & Mark for Review'.");
       return;
     }
     resp.status = "marked-answered";
@@ -779,7 +679,6 @@
   function renderPalette() {
     const grid = document.getElementById("paletteGrid");
     grid.innerHTML = "";
-
     let counts = { "not-visited": 0, "not-answered": 0, "answered": 0, "marked": 0, "marked-answered": 0 };
 
     state.responses.forEach((r, idx) => {
@@ -800,25 +699,19 @@
 
   function confirmSubmit() {
     const answeredCount = state.responses.filter(r => r.selected !== null).length;
-    const ok = confirm(
-      `Are you sure you want to submit the exam?\n\nTotal Questions: ${state.questions.length}\nAttempted: ${answeredCount}\nUnattempted: ${state.questions.length - answeredCount}`
-    );
-    if (ok) submitExam(false);
+    if (confirm(`Submit Exam?\n\nAttempted: ${answeredCount} / ${state.questions.length}`)) {
+      submitExam(false);
+    }
   }
 
-  // Evaluates both plain "answer" and SHA-256 "answerHash"
   async function checkAnswerCorrect(qObj, qIdx, selectedOptIdx) {
-    if (typeof qObj.answer === "number") {
-      return selectedOptIdx === qObj.answer;
-    }
+    if (typeof qObj.answer === "number") return selectedOptIdx === qObj.answer;
     if (qObj.answerHash) {
       const candidateHash = await sha256(`${qIdx}:${selectedOptIdx}`);
       return candidateHash === qObj.answerHash;
     }
     return false;
   }
-
-  let evaluatedRows = [];
 
   async function submitExam(forcedByProctor = false) {
     clearInterval(timerInterval);
@@ -827,9 +720,7 @@
     saveState();
 
     document.getElementById("violationModal").classList.add("hidden");
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 
     let totalScore = 0, maxScore = 0, correct = 0, wrong = 0, unattempted = 0;
     evaluatedRows = [];
@@ -841,24 +732,13 @@
       maxScore += pos;
       const sel = state.responses[idx].selected;
 
-      let status = "Unattempted";
-      let marks = 0;
-
+      let status = "Unattempted", marks = 0;
       if (sel === null) {
         unattempted++;
+      } else if (await checkAnswerCorrect(q, idx, sel)) {
+        correct++; totalScore += pos; status = "Correct"; marks = pos;
       } else {
-        const isCorrect = await checkAnswerCorrect(q, idx, sel);
-        if (isCorrect) {
-          correct++;
-          totalScore += pos;
-          status = "Correct";
-          marks = pos;
-        } else {
-          wrong++;
-          totalScore -= neg;
-          status = "Wrong";
-          marks = -neg;
-        }
+        wrong++; totalScore -= neg; status = "Wrong"; marks = -neg;
       }
 
       evaluatedRows.push({
@@ -872,9 +752,9 @@
     }
 
     document.getElementById("resultMeta").innerHTML =
-      `<strong>Candidate:</strong> ${state.candidateName} (${state.candidateRoll})<br>
-       <strong>Proctoring Warnings Recorded:</strong> ${state.tabWarnings} / ${state.maxTabWarnings}
-       ${forcedByProctor ? '<span style="color:#dc2626; font-weight:bold;">(Auto-submitted due to tab-switch violations)</span>' : ''}`;
+      `<strong>Candidate:</strong> ${state.candidate.name} (ID: ${state.candidate.id})<br>
+       <strong>Proctoring Warnings:</strong> ${state.tabWarnings} / ${state.maxTabWarnings}
+       ${forcedByProctor ? '<span style="color:#dc2626; font-weight:bold;">(Auto-submitted due to tab violations)</span>' : ''}`;
 
     document.getElementById("scoreTable").innerHTML = `
       <tr><th>Metric</th><th>Value</th></tr>
@@ -889,22 +769,16 @@
   }
 
   function downloadResponseCSV() {
-    let csv = "Q_No,Section,Question,Selected_Option,Status,Marks_Awarded\n";
+    let csv = "Candidate_ID,Candidate_Name,Q_No,Section,Question,Selected_Option,Status,Marks_Awarded\n";
     evaluatedRows.forEach(r => {
-      csv += `${r.qNo},"${r.section}","${r.question.replace(/"/g, '""')}","${r.selected}",${r.status},${r.marks}\n`;
+      csv += `"${state.candidate.id}","${state.candidate.name}",${r.qNo},"${r.section}","${r.question.replace(/"/g, '""')}","${r.selected}",${r.status},${r.marks}\n`;
     });
 
     const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = `${state.candidateRoll}_NTA_Response_Sheet.csv`;
+    a.href = URL.createObjectURL(blob);
+    a.download = `${state.candidate.id}_NTA_Response_Sheet.csv`;
     a.click();
-  }
-
-  function resetAllStorage() {
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
   }
 </script>
 </body>
