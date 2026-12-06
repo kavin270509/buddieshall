@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NTA CBT Admin Control Panel</title>
+  <style>
+    :root { --primary: #1e4b8f; --bg: #f1f5f9; --border: #cbd5e1; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body { background: var(--bg); color: #1e293b; padding-bottom: 50px; }
+
+    header {
+      background: #0f172a; color: #fff; padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 3px solid #f59e0b;
+    }
+    header a { color: #93c5fd; text-decoration: none; font-size: 14px; font-weight: bold; }
+
+    .container { max-width: 1050px; margin: 24px auto; padding: 0 16px; }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .card h2 { color: var(--primary); font-size: 18px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #475569; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 9px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px;
+    }
+
+    button {
+      padding: 9px 16px; border: none; border-radius: 4px; font-weight: bold;
+      cursor: pointer; font-size: 13px; color: #fff;
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-success { background: #16a34a; }
+    .btn-danger { background: #dc2626; padding: 6px 10px; font-size: 12px; }
+    .btn-export { background: #d97706; font-size: 15px; padding: 12px 22px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; }
+    .thumb { width: 42px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #94a3b8; }
+
+    .login-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92);
+      display: flex; align-items: center; justify-content: center; z-index: 100;
+    }
+    .login-box { background: #fff; padding: 28px; border-radius: 8px; width: 100%; max-width: 400px; }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- ADMIN LOGIN GATE -->
+<div id="adminLoginModal" class="login-overlay">
+  <div class="login-box">
+    <h2 style="color:var(--primary); margin-bottom:8px;">Admin Panel Login</h2>
+    <p style="font-size:13px; color:#64748b; margin-bottom:14px;">Default password: <code>admin123</code></p>
+    <div class="form-group">
+      <label>Admin Password</label>
+      <input type="password" id="adminPassInput" placeholder="Enter admin password" />
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="checkAdminLogin()">Unlock Admin Dashboard</button>
+    <div id="adminErr" style="color:#dc2626; font-size:13px; margin-top:8px;"></div>
+  </div>
+</div>
+
+<header>
+  <div><strong>NTA CBT — Exam & Candidate Admin Panel</strong></div>
+  <a href="index.html">Open Student Portal →</a>
+</header>
+
+<div class="container">
+  <!-- TOP EXPORT BAR -->
+  <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#eff6ff; border-color:#93c5fd;">
+    <div>
+      <strong style="color:#1e3a8a; font-size:15px;">Publish Changes to GitHub Pages</strong>
+      <p style="font-size:13px; color:#334155; margin-top:3px;">
+        After adding candidates or questions, click <strong>Download exam_data.json</strong> and replace the file in your GitHub repository.
+      </p>
+    </div>
+    <button class="btn-export" onclick="exportExamJson()">⬇ Download exam_data.json</button>
+  </div>
+
+  <!-- 1. EXAM SETTINGS -->
+  <div class="card">
+    <h2>1. Exam Configuration</h2>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Examination Title</label>
+        <input type="text" id="cfgTitle" onchange="syncSettings()" />
+      </div>
+      <div class="form-group">
+        <label>Duration (Minutes)</label>
+        <input type="number" id="cfgDuration" min="1" onchange="syncSettings()" />
+      </div>
+      <div class="form-group">
+        <label>Max Tab-Switch Warnings</label>
+        <input type="number" id="cfgWarnings" min="1" onchange="syncSettings()" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. CANDIDATE MANAGEMENT (ID, PASSWORD, PHOTO) -->
+  <div class="card">
+    <h2>2. Register Candidate (ID, Password & Verification Photo)</h2>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Candidate ID / Roll No *</label>
+        <input type="text" id="cId" placeholder="e.g., 2604105" />
+      </div>
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="cName" placeholder="e.g., Aarav Sharma" />
+      </div>
+      <div class="form-group">
+        <label>Login Password *</label>
+        <input type="text" id="cPass" placeholder="Create password for student" />
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="text" id="cDob" placeholder="DD-MM-YYYY" />
+      </div>
+      <div class="form-group">
+        <label>Exam Center / Lab</label>
+        <input type="text" id="cCenter" value="TISS Mumbai CBT Lab - 01" />
+      </div>
+      <div class="form-group">
+        <label>Candidate Photo (Upload JPG/PNG) *</label>
+        <input type="file" id="cPhotoFile" accept="image/*" />
+      </div>
+    </div>
+    <button class="btn-success" onclick="addCandidate()">+ Add Candidate</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Photo</th>
+          <th>Candidate ID</th>
+          <th>Name</th>
+          <th>DOB</th>
+          <th>Center</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="candTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- 3. QUESTION BANK BUILDER -->
+  <div class="card">
+    <h2>3. Question Bank Builder (Auto-Hashed Answers)</h2>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Section Name</label>
+        <input type="text" id="qSec" value="Quantitative Aptitude" />
+      </div>
+      <div class="form-group">
+        <label>Positive Marks</label>
+        <input type="number" id="qPos" value="4" />
+      </div>
+      <div class="form-group">
+        <label>Negative Marks</label>
+        <input type="number" id="qNeg" value="1" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Question Text *</label>
+      <textarea id="qText" rows="2" placeholder="Enter question statement..."></textarea>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Option A (Index 0) *</label><input type="text" id="opt0" /></div>
+      <div class="form-group"><label>Option B (Index 1) *</label><input type="text" id="opt1" /></div>
+      <div class="form-group"><label>Option C (Index 2) *</label><input type="text" id="opt2" /></div>
+      <div class="form-group"><label>Option D (Index 3) *</label><input type="text" id="opt3" /></div>
+    </div>
+    <div class="form-group" style="max-width:260px;">
+      <label>Correct Option *</label>
+      <select id="qCorrect">
+        <option value="0">Option A</option>
+        <option value="1">Option B</option>
+        <option value="2">Option C</option>
+        <option value="3">Option D</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="addQuestion()">+ Add Question to Paper</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Section</th>
+          <th>Question</th>
+          <th>Marks</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="qTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // SHA-256 of "admin123"
+  const ADMIN_PASS_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
+
+  let data = {
+    examTitle: "NTA CBT Examination - 2026",
+    durationMinutes: 30,
+    maxTabWarnings: 3,
+    candidates: [],
+    questions: []
+  };
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function checkAdminLogin() {
+    const val = document.getElementById("adminPassInput").value;
+    const h = await sha256(val);
+    if (h === ADMIN_PASS_HASH) {
+      document.getElementById("adminLoginModal").classList.add("hidden");
+      loadExistingJson();
+    } else {
+      document.getElementById("adminErr").textContent = "Invalid Admin Password.";
+    }
+  }
+
+  async function loadExistingJson() {
+    try {
+      const res = await fetch("./exam_data.json?t=" + Date.now());
+      if (res.ok) {
+        data = await res.json();
+      }
+    } catch (e) {
+      console.log("Starting with blank exam_data.json");
+    }
+    renderAll();
+  }
+
+  function renderAll() {
+    document.getElementById("cfgTitle").value = data.examTitle || "";
+    document.getElementById("cfgDuration").value = data.durationMinutes || 30;
+    document.getElementById("cfgWarnings").value = data.maxTabWarnings || 3;
+
+    // Render Candidates
+    const cBody = document.getElementById("candTableBody");
+    cBody.innerHTML = "";
+    (data.candidates || []).forEach((c, idx) => {
+      cBody.innerHTML += `
+        <tr>
+          <td><img class="thumb" src="${c.photo}" alt="Photo" /></td>
+          <td><strong>${c.id}</strong></td>
+          <td>${c.name}</td>
+          <td>${c.dob || "-"}</td>
+          <td>${c.center || "-"}</td>
+          <td><button class="btn-danger" onclick="removeCandidate(${idx})">Delete</button></td>
+        </tr>
+      `;
+    });
+
+    // Render Questions
+    const qBody = document.getElementById("qTableBody");
+    qBody.innerHTML = "";
+    (data.questions || []).forEach((q, idx) => {
+      qBody.innerHTML += `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${q.section}</td>
+          <td>${q.q}</td>
+          <td>+${q.pos} / -${q.neg}</td>
+          <td><button class="btn-danger" onclick="removeQuestion(${idx})">Delete</button></td>
+        </tr>
+      `;
+    });
+  }
+
+  function syncSettings() {
+    data.examTitle = document.getElementById("cfgTitle").value.trim();
+    data.durationMinutes = parseInt(document.getElementById("cfgDuration").value, 10) || 30;
+    data.maxTabWarnings = parseInt(document.getElementById("cfgWarnings").value, 10) || 3;
+  }
+
+  // Compress uploaded photo to lightweight 160x190 JPEG Data URL so exam_data.json stays small
+  function compressPhotoToBase64(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve("");
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 160;
+          canvas.height = 190;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, 160, 190);
+          resolve(canvas.toDataURL("image/jpeg", 0.75));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function addCandidate() {
+    const id = document.getElementById("cId").value.trim();
+    const name = document.getElementById("cName").value.trim();
+    const pass = document.getElementById("cPass").value;
+    const dob = document.getElementById("cDob").value.trim();
+    const center = document.getElementById("cCenter").value.trim();
+    const file = document.getElementById("cPhotoFile").files[0];
+
+    if (!id || !name || !pass) {
+      alert("Candidate ID, Name, and Password are required.");
+      return;
+    }
+    if (data.candidates.some(c => c.id.toLowerCase() === id.toLowerCase())) {
+      alert("Candidate ID already exists!");
+      return;
+    }
+
+    const passwordHash = await sha256(pass);
+    const photoData = file
+      ? await compressPhotoToBase64(file)
+      : "https://api.dicebear.com/7.x/initials/svg?seed=" + encodeURIComponent(name);
+
+    data.candidates.push({ id, name, dob, center, passwordHash, photo: photoData });
+
+    document.getElementById("cId").value = "";
+    document.getElementById("cName").value = "";
+    document.getElementById("cPass").value = "";
+    document.getElementById("cPhotoFile").value = "";
+    renderAll();
+  }
+
+  function removeCandidate(idx) {
+    data.candidates.splice(idx, 1);
+    renderAll();
+  }
+
+  async function addQuestion() {
+    const section = document.getElementById("qSec").value.trim() || "General";
+    const pos = parseInt(document.getElementById("qPos").value, 10) || 4;
+    const neg = parseInt(document.getElementById("qNeg").value, 10) || 1;
+    const q = document.getElementById("qText").value.trim();
+    const options = [
+      document.getElementById("opt0").value.trim(),
+      document.getElementById("opt1").value.trim(),
+      document.getElementById("opt2").value.trim(),
+      document.getElementById("opt3").value.trim()
+    ];
+    const correctIdx = parseInt(document.getElementById("qCorrect").value, 10);
+
+    if (!q || options.some(o => !o)) {
+      alert("Please fill in the question and all 4 options.");
+      return;
+    }
+
+    const qIndex = data.questions.length;
+    const answerHash = await sha256(`${qIndex}:${correctIdx}`);
+
+    data.questions.push({ section, q, options, answerHash, pos, neg });
+
+    document.getElementById("qText").value = "";
+    ["opt0", "opt1", "opt2", "opt3"].forEach(id => document.getElementById(id).value = "");
+    renderAll();
+  }
+
+  function removeQuestion(idx) {
+    data.questions.splice(idx, 1);
+    alert("Note: Because answer hashes depend on question order, avoid deleting middle questions unless re-added.");
+    renderAll();
+  }
+
+  function exportExamJson() {
+    syncSettings();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "exam_data.json";
+    a.click();
+  }
+</script>
+</body>
+</html>
