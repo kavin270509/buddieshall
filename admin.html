@@ -135,7 +135,7 @@
         <input type="text" id="ghRepo" onchange="saveGithubConfig()" />
       </div>
       <div class="form-group" style="margin:0;">
-        <label>GitHub Token (Saved Permanently)</label>
+        <label>GitHub Token (Saved in Browser Only)</label>
         <input type="password" id="ghToken" onchange="saveGithubConfig()" />
       </div>
     </div>
@@ -206,7 +206,6 @@
       <tbody id="rankingTableBody"></tbody>
     </table>
 
-    <!-- Individual Student Marked Answers Drawer -->
     <div id="studentAnswersDrawer" class="assign-box hidden" style="background:#f8fafc; border-color:#cbd5e1;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <strong id="drawerStudentTitle" style="color:#0f172a; font-size:14px;">Student Marked Responses</strong>
@@ -317,7 +316,6 @@
 
   let data = {
     portalTitle: "BUDDIESHALL CBT Portal",
-    syncConfig: { owner: "", repo: "", branch: "main", token: "" },
     candidates: [],
     exams: [
       {
@@ -402,6 +400,7 @@
     }
   }
 
+  // Keep token ONLY in localStorage — never attach it to `data` so GitHub Secret Scanning never blocks pushes
   function saveGithubConfig() {
     const cfg = {
       owner: document.getElementById("ghOwner").value.trim(),
@@ -410,7 +409,6 @@
       branch: "main"
     };
     localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
-    data.syncConfig = cfg;
     return cfg;
   }
 
@@ -421,6 +419,8 @@
   }
 
   function normalizeLoadedData(raw) {
+    // Strip any accidental secret fields before saving
+    delete raw.syncConfig;
     if (!Array.isArray(raw.exams) || raw.exams.length === 0) {
       raw.exams = [{
         examId: "EXAM_01",
@@ -456,7 +456,6 @@
         if (exRes.ok) {
           const meta = await exRes.json();
           data = normalizeLoadedData(JSON.parse(base64ToUtf8(meta.content)));
-          data.syncConfig = cfg;
         }
         if (subRes && subRes.ok) {
           const sMeta = await subRes.json();
@@ -492,6 +491,10 @@
       setSyncStatus("⚠ GitHub Token missing — open 'GitHub Settings' to save your token.", "sync-err");
       return;
     }
+
+    // Ensure zero secret tokens exist inside the JSON payload
+    const cleanData = normalizeLoadedData(JSON.parse(JSON.stringify(data)));
+
     setSyncStatus("⏳ Updating GitHub...", "sync-busy");
     const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json`;
     try {
@@ -501,7 +504,11 @@
       });
       if (getRes.ok) sha = (await getRes.json()).sha;
 
-      const payload = { message: commitMsg || "Update exam_data.json", content: utf8ToBase64(JSON.stringify(data, null, 2)), branch: cfg.branch };
+      const payload = {
+        message: commitMsg || "Update exam_data.json",
+        content: utf8ToBase64(JSON.stringify(cleanData, null, 2)),
+        branch: cfg.branch
+      };
       if (sha) payload.sha = sha;
 
       const putRes = await fetch(apiUrl, {
@@ -541,13 +548,11 @@
 
     if (!ex) return;
 
-    // Determine eligible candidates for this exam
     const assigned = ex.assignedCandidates || [];
     const eligibleStudents = assigned.length === 0
       ? data.candidates
       : data.candidates.filter(c => assigned.some(aid => aid.toLowerCase() === c.id.toLowerCase()));
 
-    // Pre-resolve correct option indices for this exam
     const correctIndices = [];
     let maxScore = 0;
     for (let i = 0; i < ex.questions.length; i++) {
@@ -603,12 +608,10 @@
       }
     }
 
-    // Sort attended students by score descending for Rank & Percentile
     attendedRows.sort((a, b) => b.score - a.score);
     const totalAttended = attendedRows.length;
 
     attendedRows.forEach((row) => {
-      // Standard competition rank (ties get same rank)
       const rank = attendedRows.findIndex(r => r.score === row.score) + 1;
       const countLessOrEqual = attendedRows.filter(r => r.score <= row.score).length;
       const percentile = totalAttended > 0 ? ((countLessOrEqual / totalAttended) * 100).toFixed(2) : "0.00";
@@ -703,14 +706,12 @@
     document.getElementById("studentAnswersDrawer").classList.remove("hidden");
   }
 
-  // Export Whole Batch Result + Every Student's Question-by-Question Marked Answers
   function downloadMasterResultsCSV() {
     const repSel = document.getElementById("reportExamSelector");
     const exIdx = parseInt(repSel.value, 10) || 0;
     const ex = data.exams[exIdx];
     if (!ex || computedLeaderboard.length === 0) return alert("No student records available to export.");
 
-    // Build dynamic headers: Summary columns + Q1_Marked, Q1_Correct, Q2_Marked, Q2_Correct...
     const headers = [
       "Rank", "Candidate_ID", "Candidate_Name", "Attendance_Status",
       "Score", "Max_Score", "Percentile", "Correct_Count", "Wrong_Count", "Unattempted_Count", "Submitted_At"
