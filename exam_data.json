@@ -33,29 +33,6 @@
           "neg": 1
         }
       ]
-    },
-    {
-      "examId": "EXAM_02",
-      "examTitle": "BUDDIESHALL Mock Test 02 — General Awareness & Logic",
-      "durationMinutes": 20,
-      "maxTabWarnings": 3,
-      "status": "closed",
-      "resultsReleased": false,
-      "questions": [
-        {
-          "section": "General Awareness",
-          "q": "Which protocol is primarily used to securely transfer hypertext over the web using TLS encryption?",
-          "options": [
-            "FTP",
-            "SMTP",
-            "HTTPS",
-            "SNMP"
-          ],
-          "answerHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-          "pos": 4,
-          "neg": 1
-        }
-      ]
     }
   ]
 }
