@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTA CBT Admin Control Panel</title>
+  <title>BUDDIESHALL CBT Admin Control Panel</title>
   <style>
     :root { --primary: #1e4b8f; --bg: #f1f5f9; --border: #cbd5e1; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
@@ -38,7 +38,15 @@
     .btn-primary { background: var(--primary); }
     .btn-success { background: #16a34a; }
     .btn-danger { background: #dc2626; padding: 6px 10px; font-size: 12px; }
-    .btn-export { background: #d97706; font-size: 15px; padding: 12px 22px; }
+    .btn-export { background: #d97706; font-size: 14px; padding: 11px 18px; }
+    .btn-release-on { background: #16a34a; font-size: 14px; padding: 11px 18px; }
+    .btn-release-off { background: #64748b; font-size: 14px; padding: 11px 18px; }
+
+    .status-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold;
+    }
+    .pill-locked { background: #fee2e2; color: #991b1b; }
+    .pill-released { background: #dcfce7; color: #166534; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
     th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
@@ -46,7 +54,7 @@
     .thumb { width: 42px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #94a3b8; }
 
     .login-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94);
       display: flex; align-items: center; justify-content: center; z-index: 100;
     }
     .login-box { background: #fff; padding: 28px; border-radius: 8px; width: 100%; max-width: 400px; }
@@ -59,11 +67,10 @@
 <!-- ADMIN LOGIN GATE -->
 <div id="adminLoginModal" class="login-overlay">
   <div class="login-box">
-    <h2 style="color:var(--primary); margin-bottom:8px;">Admin Panel Login</h2>
-    <p style="font-size:13px; color:#64748b; margin-bottom:14px;">Default password: <code>admin123</code></p>
+    <h2 style="color:var(--primary); margin-bottom:14px;">BUDDIESHALL Admin Login</h2>
     <div class="form-group">
       <label>Admin Password</label>
-      <input type="password" id="adminPassInput" placeholder="Enter admin password" />
+      <input type="password" id="adminPassInput" placeholder="Enter password" onkeydown="if(event.key==='Enter') checkAdminLogin()" />
     </div>
     <button class="btn-primary" style="width:100%;" onclick="checkAdminLogin()">Unlock Admin Dashboard</button>
     <div id="adminErr" style="color:#dc2626; font-size:13px; margin-top:8px;"></div>
@@ -71,33 +78,39 @@
 </div>
 
 <header>
-  <div><strong>NTA CBT — Exam & Candidate Admin Panel</strong></div>
+  <div><strong>BUDDIESHALL CBT — Administrator Control Panel</strong></div>
   <a href="index.html">Open Student Portal →</a>
 </header>
 
 <div class="container">
-  <!-- TOP EXPORT BAR -->
-  <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#eff6ff; border-color:#93c5fd;">
+  <!-- RESULT RELEASE & PUBLISH BAR -->
+  <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; background:#eff6ff; border-color:#93c5fd;">
     <div>
-      <strong style="color:#1e3a8a; font-size:15px;">Publish Changes to GitHub Pages</strong>
-      <p style="font-size:13px; color:#334155; margin-top:3px;">
-        After adding candidates or questions, click <strong>Download exam_data.json</strong> and replace the file in your GitHub repository.
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+        <strong style="color:#1e3a8a; font-size:16px;">Answer Key & Result Visibility</strong>
+        <span id="releaseBadge" class="status-pill pill-locked">LOCKED (Hidden from Students)</span>
+      </div>
+      <p style="font-size:13px; color:#334155;">
+        Toggle <strong>Release Results</strong> when the exam ends, then click <strong>Download exam_data.json</strong> and upload it to GitHub so students can view their scores & answers.
       </p>
     </div>
-    <button class="btn-export" onclick="exportExamJson()">⬇ Download exam_data.json</button>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button id="toggleReleaseBtn" class="btn-release-on" onclick="toggleResultRelease()">🔓 Release Results & Answers</button>
+      <button class="btn-export" onclick="exportExamJson()">⬇ Download exam_data.json</button>
+    </div>
   </div>
 
-  <!-- 1. EXAM SETTINGS -->
+  <!-- 1. EXAM SETTINGS & TIME LIMIT -->
   <div class="card">
-    <h2>1. Exam Configuration</h2>
+    <h2>1. BUDDIESHALL Exam Configuration & Time Limit</h2>
     <div class="grid-3">
       <div class="form-group">
         <label>Examination Title</label>
         <input type="text" id="cfgTitle" onchange="syncSettings()" />
       </div>
       <div class="form-group">
-        <label>Duration (Minutes)</label>
-        <input type="number" id="cfgDuration" min="1" onchange="syncSettings()" />
+        <label>Exam Time Limit (Minutes) *</label>
+        <input type="number" id="cfgDuration" min="1" max="360" onchange="syncSettings()" />
       </div>
       <div class="form-group">
         <label>Max Tab-Switch Warnings</label>
@@ -106,7 +119,7 @@
     </div>
   </div>
 
-  <!-- 2. CANDIDATE MANAGEMENT (ID, PASSWORD, PHOTO) -->
+  <!-- 2. CANDIDATE MANAGEMENT -->
   <div class="card">
     <h2>2. Register Candidate (ID, Password & Verification Photo)</h2>
     <div class="grid-3">
@@ -130,7 +143,7 @@
       </div>
       <div class="form-group">
         <label>Exam Center / Lab</label>
-        <input type="text" id="cCenter" value="TISS Mumbai CBT Lab - 01" />
+        <input type="text" id="cCenter" value="BUDDIESHALL CBT Center - Mumbai" />
       </div>
       <div class="form-group">
         <label>Candidate Photo (Upload JPG/PNG) *</label>
@@ -176,10 +189,10 @@
       <textarea id="qText" rows="2" placeholder="Enter question statement..."></textarea>
     </div>
     <div class="grid-2">
-      <div class="form-group"><label>Option A (Index 0) *</label><input type="text" id="opt0" /></div>
-      <div class="form-group"><label>Option B (Index 1) *</label><input type="text" id="opt1" /></div>
-      <div class="form-group"><label>Option C (Index 2) *</label><input type="text" id="opt2" /></div>
-      <div class="form-group"><label>Option D (Index 3) *</label><input type="text" id="opt3" /></div>
+      <div class="form-group"><label>Option A *</label><input type="text" id="opt0" /></div>
+      <div class="form-group"><label>Option B *</label><input type="text" id="opt1" /></div>
+      <div class="form-group"><label>Option C *</label><input type="text" id="opt2" /></div>
+      <div class="form-group"><label>Option D *</label><input type="text" id="opt3" /></div>
     </div>
     <div class="form-group" style="max-width:260px;">
       <label>Correct Option *</label>
@@ -208,13 +221,13 @@
 </div>
 
 <script>
-  // SHA-256 of "admin123"
   const ADMIN_PASS_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
 
   let data = {
-    examTitle: "NTA CBT Examination - 2026",
+    examTitle: "BUDDIESHALL CBT Examination - 2026",
     durationMinutes: 30,
     maxTabWarnings: 3,
+    resultsReleased: false,
     candidates: [],
     questions: []
   };
@@ -231,7 +244,7 @@
       document.getElementById("adminLoginModal").classList.add("hidden");
       loadExistingJson();
     } else {
-      document.getElementById("adminErr").textContent = "Invalid Admin Password.";
+      document.getElementById("adminErr").textContent = "Incorrect administrator password.";
     }
   }
 
@@ -240,6 +253,7 @@
       const res = await fetch("./exam_data.json?t=" + Date.now());
       if (res.ok) {
         data = await res.json();
+        if (typeof data.resultsReleased !== "boolean") data.resultsReleased = false;
       }
     } catch (e) {
       console.log("Starting with blank exam_data.json");
@@ -247,12 +261,33 @@
     renderAll();
   }
 
+  function toggleResultRelease() {
+    data.resultsReleased = !data.resultsReleased;
+    renderReleaseUI();
+  }
+
+  function renderReleaseUI() {
+    const badge = document.getElementById("releaseBadge");
+    const btn = document.getElementById("toggleReleaseBtn");
+    if (data.resultsReleased) {
+      badge.textContent = "RELEASED (Visible to Students)";
+      badge.className = "status-pill pill-released";
+      btn.textContent = "🔒 Lock Results Again";
+      btn.className = "btn-release-off";
+    } else {
+      badge.textContent = "LOCKED (Hidden from Students)";
+      badge.className = "status-pill pill-locked";
+      btn.textContent = "🔓 Release Results & Answers";
+      btn.className = "btn-release-on";
+    }
+  }
+
   function renderAll() {
     document.getElementById("cfgTitle").value = data.examTitle || "";
     document.getElementById("cfgDuration").value = data.durationMinutes || 30;
     document.getElementById("cfgWarnings").value = data.maxTabWarnings || 3;
+    renderReleaseUI();
 
-    // Render Candidates
     const cBody = document.getElementById("candTableBody");
     cBody.innerHTML = "";
     (data.candidates || []).forEach((c, idx) => {
@@ -268,7 +303,6 @@
       `;
     });
 
-    // Render Questions
     const qBody = document.getElementById("qTableBody");
     qBody.innerHTML = "";
     (data.questions || []).forEach((q, idx) => {
@@ -290,7 +324,6 @@
     data.maxTabWarnings = parseInt(document.getElementById("cfgWarnings").value, 10) || 3;
   }
 
-  // Compress uploaded photo to lightweight 160x190 JPEG Data URL so exam_data.json stays small
   function compressPhotoToBase64(file) {
     return new Promise((resolve) => {
       if (!file) return resolve("");
@@ -377,7 +410,6 @@
 
   function removeQuestion(idx) {
     data.questions.splice(idx, 1);
-    alert("Note: Because answer hashes depend on question order, avoid deleting middle questions unless re-added.");
     renderAll();
   }
 
