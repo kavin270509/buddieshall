@@ -1,11 +1,5 @@
 {
   "portalTitle": "BUDDIESHALL CBT Portal",
-  "syncConfig": {
-    "owner": "",
-    "repo": "",
-    "branch": "main",
-    "token": ""
-  },
   "candidates": [
     {
       "id": "2604101",
