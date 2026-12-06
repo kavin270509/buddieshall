@@ -1,0 +1,47 @@
+{
+  "examTitle": "NTA Mock Examination - Analytics & Aptitude",
+  "durationMinutes": 30,
+  "maxTabWarnings": 3,
+  "questions": [
+    {
+      "section": "Quantitative Aptitude",
+      "q": "If the mean of 5 observations x, x+2, x+4, x+6, and x+8 is 11, what is the mean of the last three observations?",
+      "options": ["11", "13", "15", "17"],
+      "answerHash": "602135a45c3c6f1860e55d00a0814c01540f5355a93450b60d0f3a41d80d3a51",
+      "pos": 4,
+      "neg": 1
+    },
+    {
+      "section": "Quantitative Aptitude",
+      "q": "A train 150 meters long passes a pole in 15 seconds. What is the speed of the train in km/hr?",
+      "options": ["36 km/hr", "45 km/hr", "54 km/hr", "60 km/hr"],
+      "answerHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "pos": 4,
+      "neg": 1
+    },
+    {
+      "section": "Data Interpretation",
+      "q": "In a survey of 200 students, 120 study Analytics, 90 study Sustainability, and 40 study both. How many study neither?",
+      "options": ["10", "20", "30", "40"],
+      "answerHash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "pos": 4,
+      "neg": 1
+    },
+    {
+      "section": "Data Interpretation",
+      "q": "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
+      "options": ["Arithmetic Mean", "Median", "Range", "Standard Deviation"],
+      "answerHash": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+      "pos": 4,
+      "neg": 1
+    },
+    {
+      "section": "General Awareness",
+      "q": "Which protocol is primarily used to securely transfer hypertext over the web using TLS encryption?",
+      "options": ["FTP", "SMTP", "HTTPS", "SNMP"],
+      "answerHash": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+      "pos": 4,
+      "neg": 1
+    }
+  ]
+}
