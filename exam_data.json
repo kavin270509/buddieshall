@@ -1,13 +1,14 @@
 {
-  "examTitle": "NTA CBT Examination - 2026",
+  "examTitle": "BUDDIESHALL CBT Examination - 2026",
   "durationMinutes": 30,
   "maxTabWarnings": 3,
+  "resultsReleased": false,
   "candidates": [
     {
       "id": "2604101",
       "name": "Kavin S",
       "dob": "27-05-2007",
-      "center": "TISS Mumbai CBT Lab - 01",
+      "center": "BUDDIESHALL CBT Center - Mumbai",
       "passwordHash": "9b8769a4a742959a2d0298c36fb70623f2dfacda8436237df08d8dfd5b37374c",
       "photo": "https://api.dicebear.com/7.x/avataaars/svg?seed=Kavin"
     },
@@ -15,7 +16,7 @@
       "id": "2604102",
       "name": "Prathipa S",
       "dob": "14-08-2007",
-      "center": "TISS Mumbai CBT Lab - 01",
+      "center": "BUDDIESHALL CBT Center - Mumbai",
       "passwordHash": "9e834473230f18268b865f40e7198427a7230d56803d2207a83c36b4201f3126",
       "photo": "https://api.dicebear.com/7.x/avataaars/svg?seed=Prathipa"
     }
