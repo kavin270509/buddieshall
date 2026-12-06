@@ -24,7 +24,7 @@
       "examTitle": "BUDDIESHALL Mock Test 01 — Quantitative & Data Analytics",
       "durationMinutes": 30,
       "maxTabWarnings": 3,
-      "resultsReleased": false,
+      "resultsReleased": true,
       "questions": [
         {
           "section": "Quantitative Aptitude",
