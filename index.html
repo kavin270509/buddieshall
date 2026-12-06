@@ -8,8 +8,8 @@
     :root {
       --brand-blue: #1e4b8f;
       --brand-dark: #143363;
-      --bg-gray: #f2f4f7;
-      --border: #d0d7de;
+      --bg-gray: #f1f5f9;
+      --border: #cbd5e1;
       --answered: #28a745;
       --not-answered: #dc3545;
       --not-visited: #e9ecef;
@@ -19,7 +19,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; user-select: none; }
     input { user-select: text; }
-    body { background: var(--bg-gray); color: #222; min-height: 100vh; display: flex; flex-direction: column; }
+    body { background: var(--bg-gray); color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
 
     /* Top Header */
     header {
@@ -44,17 +44,32 @@
     .timer-badge.danger { background: #991b1b; color: #fff; animation: pulse 1s infinite; }
     @keyframes pulse { 50% { opacity: 0.7; } }
 
-    /* Full-Page Views (Login / Verify / Exam Hub) */
-    .page-container { max-width: 960px; width: 100%; margin: 28px auto; padding: 0 16px; }
+    /* Layout Containers */
+    .page-container { max-width: 1000px; width: 100%; margin: 24px auto; padding: 0 16px; }
     .card {
       background: #fff; border: 1px solid var(--border); border-radius: 8px;
-      padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
     }
-    .card h2 { color: var(--brand-blue); margin-bottom: 10px; font-size: 20px; }
+    .card h2 {
+      color: var(--brand-blue); margin-bottom: 12px; font-size: 18px;
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;
+    }
     .brand-tag {
       display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b;
       font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; margin-bottom: 8px;
     }
+
+    /* Live Clock Banner */
+    .live-clock-bar {
+      background: #0f172a; color: #f8fafc; padding: 11px 16px; border-radius: 6px;
+      margin-bottom: 18px; border-left: 5px solid #f59e0b;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px;
+    }
+    .live-clock-bar .clock-text {
+      font-family: "Courier New", Courier, monospace; font-size: 14px; font-weight: bold; color: #fde047;
+    }
+
+    /* Forms & Buttons */
     .form-group { margin: 12px 0; }
     .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #334155; }
     .form-group input {
@@ -62,32 +77,64 @@
     }
     .error-msg { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 8px; }
 
-    /* Identity Verification Box */
-    .id-verify-box {
-      display: flex; gap: 20px; align-items: center; background: #f8fafc;
-      border: 2px solid var(--brand-blue); border-radius: 8px; padding: 18px; margin: 14px 0;
+    button.action-btn {
+      padding: 9px 16px; border: none; border-radius: 4px; font-weight: bold;
+      font-size: 13px; cursor: pointer; color: #fff;
     }
-    .id-photo-large {
-      width: 115px; height: 135px; object-fit: cover; border-radius: 6px;
-      border: 2px solid #94a3b8; background: #fff; flex-shrink: 0;
-    }
-    .id-details p { font-size: 14px; margin-bottom: 6px; color: #1e293b; }
+    .btn-save-next { background: #16a34a; }
+    .btn-save-mark { background: #6f42c1; }
+    .btn-mark-next { background: #0284c7; }
+    .btn-clear { background: #64748b; }
+    .btn-nav { background: #e2e8f0; color: #1e293b !important; border: 1px solid #cbd5e1 !important; }
+    .btn-submit { background: #dc2626; padding: 10px 18px; font-size: 14px; }
 
-    /* Exam Cards List */
-    .exam-list-item {
+    /* Candidate Strip */
+    .cand-strip { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .cand-photo {
+      width: 78px; height: 92px; object-fit: cover; border-radius: 6px;
+      border: 2px solid var(--brand-blue); background: #fff; flex-shrink: 0;
+    }
+
+    /* Exam Cards */
+    .exam-item {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
       border: 1px solid #cbd5e1; border-radius: 6px; padding: 16px; margin-top: 12px; background: #f8fafc;
     }
-    .exam-list-item h3 { color: #0f172a; font-size: 16px; margin-bottom: 4px; }
+    .exam-item h3 { color: #0f172a; font-size: 16px; margin-bottom: 4px; }
     .exam-meta { font-size: 13px; color: #475569; }
     .pill {
       display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: bold; margin-left: 6px;
     }
-    .pill-new { background: #dbeafe; color: #1e40af; }
+    .pill-live { background: #dcfce7; color: #166534; }
+    .pill-closed { background: #fee2e2; color: #991b1b; }
     .pill-prog { background: #fef3c7; color: #92400e; }
-    .pill-done { background: #dcfce7; color: #166534; }
+    .pill-done { background: #dbeafe; color: #1e40af; }
 
-    /* Active CBT Exam Workspace */
+    /* Result & Q&A Review Section */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
+    th { background: #f8fafc; }
+
+    .qa-block {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 15px; margin-top: 12px; background: #f8fafc;
+    }
+    .qa-block.correct { border-left: 5px solid #16a34a; }
+    .qa-block.wrong { border-left: 5px solid #dc2626; }
+    .qa-block.unattempted { border-left: 5px solid #64748b; }
+
+    .opt-row {
+      padding: 7px 11px; border-radius: 4px; margin-top: 6px; font-size: 13px;
+      border: 1px solid #e2e8f0; background: #fff;
+    }
+    .opt-row.opt-correct { background: #dcfce7; border-color: #22c55e; font-weight: bold; color: #14532d; }
+    .opt-row.opt-wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+
+    .locked-notice {
+      background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a;
+      padding: 14px; border-radius: 6px; font-size: 13px; line-height: 1.6; margin-top: 10px;
+    }
+
+    /* Active CBT Exam Interface */
     .cbt-wrapper { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     .sub-bar {
       background: #fff; padding: 8px 20px; border-bottom: 1px solid var(--border);
@@ -127,16 +174,6 @@
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
     }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    button.action-btn, a.action-btn {
-      padding: 9px 15px; border: none; border-radius: 4px; font-weight: bold;
-      font-size: 13px; cursor: pointer; color: #fff; text-decoration: none; display: inline-block;
-    }
-    .btn-save-next { background: #28a745; }
-    .btn-save-mark { background: #6f42c1; }
-    .btn-mark-next { background: #0284c7; }
-    .btn-clear { background: #64748b; }
-    .btn-nav { background: #e2e8f0; color: #1e293b !important; border: 1px solid #cbd5e1 !important; }
-    .btn-submit { background: #dc2626; padding: 10px 18px; font-size: 14px; }
 
     /* Right Palette */
     .sidebar { background: #f8fafc; display: flex; flex-direction: column; padding: 14px; overflow-y: auto; }
@@ -167,7 +204,7 @@
     .pal-btn { height: 36px; border: none; font-weight: bold; cursor: pointer; font-size: 13px; }
     .pal-btn.current { outline: 2px solid #000; outline-offset: 1px; }
 
-    /* Violation Warning Overlay (Only used for active proctoring alerts) */
+    /* Violation Warning Overlay */
     .overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92);
       display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
@@ -181,25 +218,26 @@
     @media (max-width: 820px) {
       .cbt-wrapper { height: auto; overflow: auto; }
       .main-container { grid-template-columns: 1fr; }
-      .id-verify-box { flex-direction: column; text-align: center; }
     }
   </style>
 </head>
 <body oncontextmenu="return false;">
 
-<!-- VIEW 1: CANDIDATE LOGIN PAGE -->
+<!-- =========================================================
+     VIEW 1: STUDENT LOGIN SCREEN
+========================================================== -->
 <div id="loginView">
   <header>
     <div class="exam-title" id="topPortalTitle">BUDDIESHALL CBT Examination Portal</div>
     <a href="admin.html" style="color:#fde047; text-decoration:none; font-size:13px; font-weight:bold;">Admin Panel →</a>
   </header>
 
-  <div class="page-container" style="max-width:480px;">
+  <div class="page-container" style="max-width:460px; margin-top:44px;">
     <div class="card">
-      <div class="brand-tag">CANDIDATE SIGN IN</div>
-      <h2>BUDDIESHALL Student Login</h2>
+      <div class="brand-tag">BUDDIESHALL CANDIDATE PORTAL</div>
+      <h2>Student Sign In</h2>
       <div id="loadStatus" style="font-size:13px; color:#0284c7; font-weight:bold; margin-bottom:12px;">
-        Connecting to BUDDIESHALL server...
+        Loading portal...
       </div>
 
       <div class="form-group">
@@ -213,59 +251,68 @@
 
       <div id="loginError" class="error-msg hidden"></div>
 
-      <button class="action-btn btn-save-next" style="width:100%; margin-top:12px; font-size:15px; padding:11px;" onclick="authenticateCandidate()">
-        Sign In to Portal
+      <button class="action-btn btn-save-next" style="width:100%; margin-top:14px; font-size:15px; padding:11px;" onclick="authenticateCandidate()">
+        Sign In
       </button>
     </div>
   </div>
 </div>
 
-<!-- VIEW 2: IDENTITY VERIFICATION & MULTI-EXAM DASHBOARD -->
-<div id="dashboardView" class="hidden">
+<!-- =========================================================
+     VIEW 2: COMBINED STUDENT PORTAL (EXAMS + RESULTS IN ONE PAGE)
+========================================================== -->
+<div id="portalView" class="hidden">
   <header>
-    <div class="exam-title">BUDDIESHALL Student Dashboard</div>
-    <div class="candidate-box">
-      <a href="results.html" class="action-btn btn-save-mark">📊 View All Exam Results & Answer Keys</a>
-      <button class="action-btn btn-clear" onclick="logoutCandidate()">Logout</button>
-    </div>
+    <div class="exam-title">BUDDIESHALL Student Exam & Results Portal</div>
+    <button class="action-btn btn-clear" onclick="logoutCandidate()">Logout</button>
   </header>
 
   <div class="page-container">
-    <!-- Identity Card -->
-    <div class="card">
-      <div class="brand-tag">STEP 1 — IDENTITY VERIFICATION</div>
-      <h2>Candidate Profile & Photograph</h2>
-      <p style="font-size:13px; color:#475569;">Verify that your photograph and registration details below are accurate before launching any exam.</p>
+    <!-- Live Real-Time Clock & Day Banner -->
+    <div class="live-clock-bar">
+      <div><strong>BUDDIESHALL Live Portal Time & Day:</strong></div>
+      <div class="clock-text" id="liveClockDisplay">Loading live time...</div>
+    </div>
 
-      <div class="id-verify-box">
-        <img id="verifyPhoto" class="id-photo-large" src="" alt="Candidate Photo" />
-        <div class="id-details">
-          <p><strong>Candidate Name:</strong> <span id="verifyName"></span></p>
-          <p><strong>Candidate ID:</strong> <span id="verifyId"></span></p>
-          <p><strong>Date of Birth:</strong> <span id="verifyDob"></span></p>
-          <p><strong>Exam Center:</strong> <span id="verifyCenter"></span></p>
+    <!-- Candidate Identity Card -->
+    <div class="card">
+      <div class="cand-strip">
+        <img id="candPhoto" class="cand-photo" src="" alt="Candidate Photo" />
+        <div>
+          <div class="brand-tag">VERIFIED CANDIDATE IDENTITY</div>
+          <h2 style="border:none; margin:0 0 4px 0; padding:0;" id="candName">Candidate</h2>
+          <div style="font-size:13px; color:#475569; line-height:1.6;">
+            <strong>Candidate ID:</strong> <span id="candId"></span> &nbsp;|&nbsp;
+            <strong>DOB:</strong> <span id="candDob"></span> &nbsp;|&nbsp;
+            <strong>Exam Center:</strong> <span id="candCenter"></span>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Available Exams Card -->
+    <!-- Section A: All Examinations List (Live & Closed) -->
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
-        <div>
-          <div class="brand-tag">STEP 2 — SELECT EXAMINATION</div>
-          <h2>Available BUDDIESHALL Examinations</h2>
-        </div>
-        <a href="results.html" class="action-btn btn-mark-next">Open Full Results & Answer Key Page →</a>
-      </div>
-      <p style="font-size:13px; color:#475569; margin-bottom:10px;">
-        All exams run in <strong>Fullscreen Proctored Mode</strong> with automatic answer saving. Answers remain locked after submission until released by the Administrator.
+      <h2>1. Examinations List (Click a Live Exam to Write)</h2>
+      <p style="font-size:13px; color:#475569;">
+        Only <strong>Live</strong> and <strong>Closed</strong> exams are shown here. Click <strong>Start Exam</strong> to begin, or click <strong>View Result & Answer Key</strong> once submitted.
       </p>
       <div id="examListContainer"></div>
+    </div>
+
+    <!-- Section B: Result & Question-Answer Review Panel (Same Page!) -->
+    <div id="resultSectionCard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+        <h2 style="border:none; margin:0; padding:0;" id="resultSectionTitle">2. Examination Result & Answer Key</h2>
+        <button id="downloadCsvBtn" class="action-btn btn-save-next hidden" onclick="downloadCurrentResultCSV()">⬇ Download Scorecard (.CSV)</button>
+      </div>
+      <div id="resultSectionBody"></div>
     </div>
   </div>
 </div>
 
-<!-- VIEW 3: ACTIVE CBT EXAM INTERFACE -->
+<!-- =========================================================
+     VIEW 3: FULLSCREEN CBT EXAM WORKSPACE
+========================================================== -->
 <div id="examView" class="cbt-wrapper hidden">
   <header>
     <div class="exam-title" id="headerExamTitle">BUDDIESHALL CBT Examination</div>
@@ -349,6 +396,8 @@
   let currentCandidate = null;
   let state = {};
   let timerInterval = null;
+  let currentCsvRows = [];
+  let currentCsvExamTitle = "";
 
   async function sha256(message) {
     const msgBuffer = new TextEncoder().encode(message);
@@ -363,40 +412,50 @@
     return `${days[dateObj.getDay()]}, ${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()} | ${timeStr}`;
   }
 
+  function startLiveClock() {
+    const tick = () => {
+      const el = document.getElementById("liveClockDisplay");
+      if (el) el.textContent = formatFullDateTimeWithDay(new Date());
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
   function getAttemptKey(candId, examId) {
     return `buddieshall_attempt_${candId.toLowerCase()}_${examId}`;
   }
 
   window.onload = async () => {
+    startLiveClock();
     try {
       const res = await fetch("./exam_data.json?t=" + Date.now());
       if (!res.ok) throw new Error("Could not load exam_data.json");
       examData = await res.json();
 
-      // Backward compatibility if single-exam JSON is present
       if (!Array.isArray(examData.exams)) {
         examData.exams = [{
           examId: "EXAM_01",
           examTitle: examData.examTitle || "BUDDIESHALL CBT Exam",
           durationMinutes: examData.durationMinutes || 30,
           maxTabWarnings: examData.maxTabWarnings || 3,
+          status: "live",
           resultsReleased: Boolean(examData.resultsReleased),
           questions: examData.questions || []
         }];
       }
 
       document.getElementById("topPortalTitle").textContent = examData.portalTitle || "BUDDIESHALL CBT Portal";
-      document.getElementById("loadStatus").textContent = `✓ Portal Active (${examData.exams.length} Exam(s) Available)`;
+      const visibleCount = examData.exams.filter(e => (e.status || "live") !== "draft").length;
+      document.getElementById("loadStatus").textContent = `✓ Portal Active (${visibleCount} Exam(s) Listed)`;
       document.getElementById("loadStatus").style.color = "#15803d";
 
-      // Restore active student session if already signed in
       const savedCand = sessionStorage.getItem(SESSION_KEY);
       if (savedCand) {
         const parsed = JSON.parse(savedCand);
         const freshCand = (examData.candidates || []).find(c => c.id.toLowerCase() === parsed.id.toLowerCase());
         if (freshCand) {
           currentCandidate = freshCand;
-          showStudentDashboard();
+          await showPortalDashboard();
         }
       }
     } catch (err) {
@@ -436,7 +495,7 @@
 
     currentCandidate = cand;
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(cand));
-    showStudentDashboard();
+    await showPortalDashboard();
   }
 
   function logoutCandidate() {
@@ -444,52 +503,240 @@
     location.reload();
   }
 
-  function showStudentDashboard() {
+  async function showPortalDashboard(autoOpenExamResultId = null) {
     document.getElementById("loginView").classList.add("hidden");
     document.getElementById("examView").classList.add("hidden");
-    document.getElementById("dashboardView").classList.remove("hidden");
+    document.getElementById("portalView").classList.remove("hidden");
 
-    document.getElementById("verifyPhoto").src =
+    document.getElementById("candPhoto").src =
       currentCandidate.photo || "https://api.dicebear.com/7.x/initials/svg?seed=" + encodeURIComponent(currentCandidate.name);
-    document.getElementById("verifyName").textContent = currentCandidate.name;
-    document.getElementById("verifyId").textContent = currentCandidate.id;
-    document.getElementById("verifyDob").textContent = currentCandidate.dob || "N/A";
-    document.getElementById("verifyCenter").textContent = currentCandidate.center || "BUDDIESHALL CBT Center";
+    document.getElementById("candName").textContent = currentCandidate.name;
+    document.getElementById("candId").textContent = currentCandidate.id;
+    document.getElementById("candDob").textContent = currentCandidate.dob || "N/A";
+    document.getElementById("candCenter").textContent = currentCandidate.center || "BUDDIESHALL CBT Center";
 
     const listEl = document.getElementById("examListContainer");
     listEl.innerHTML = "";
 
-    examData.exams.forEach((ex) => {
+    // Filter out "draft" exams so students NEVER see draft exams
+    const visibleExams = examData.exams.filter(ex => (ex.status || "live") !== "draft");
+
+    if (visibleExams.length === 0) {
+      listEl.innerHTML = `<p style="font-size:14px; color:#64748b; margin-top:10px;">No live examinations are scheduled at the moment.</p>`;
+      return;
+    }
+
+    let firstSubmittedId = autoOpenExamResultId;
+
+    visibleExams.forEach((ex) => {
+      const exStatus = ex.status || "live"; // "live" or "closed"
       const attemptRaw = localStorage.getItem(getAttemptKey(currentCandidate.id, ex.examId));
       const attempt = attemptRaw ? JSON.parse(attemptRaw) : null;
+      const isSubmitted = Boolean(attempt && attempt.submitted);
 
-      let statusPill = `<span class="pill pill-new">Not Attempted</span>`;
-      let actionHtml = `<button class="action-btn btn-save-next" onclick="startOrResumeExam('${ex.examId}')">✓ Confirm Identity & Start Exam</button>`;
+      if (isSubmitted && !firstSubmittedId) {
+        firstSubmittedId = ex.examId;
+      }
 
-      if (attempt && attempt.submitted) {
-        statusPill = `<span class="pill pill-done">Submitted</span>`;
-        actionHtml = `<a href="results.html?exam=${encodeURIComponent(ex.examId)}" class="action-btn btn-save-mark">View Result & Status →</a>`;
+      let statusBadge = exStatus === "live"
+        ? `<span class="pill pill-live">● LIVE</span>`
+        : `<span class="pill pill-closed">CLOSED</span>`;
+
+      let actionBtnHtml = "";
+      if (isSubmitted) {
+        statusBadge += `<span class="pill pill-done">Submitted</span>`;
+        actionBtnHtml = `<button class="action-btn btn-save-mark" onclick="viewExamResult('${ex.examId}')">View Result & Answer Key ↓</button>`;
+      } else if (exStatus === "closed") {
+        actionBtnHtml = `<button class="action-btn btn-clear" disabled style="opacity:0.65; cursor:not-allowed;">Exam Closed</button>`;
       } else if (attempt && !attempt.submitted) {
-        statusPill = `<span class="pill pill-prog">In Progress (Auto-Saved)</span>`;
-        actionHtml = `<button class="action-btn btn-mark-next" onclick="startOrResumeExam('${ex.examId}')">Resume Saved Exam</button>`;
+        statusBadge += `<span class="pill pill-prog">In Progress</span>`;
+        actionBtnHtml = `<button class="action-btn btn-mark-next" onclick="startOrResumeExam('${ex.examId}')">Resume Saved Exam →</button>`;
+      } else {
+        actionBtnHtml = `<button class="action-btn btn-save-next" onclick="startOrResumeExam('${ex.examId}')">Start Exam →</button>`;
       }
 
       listEl.innerHTML += `
-        <div class="exam-list-item">
+        <div class="exam-item">
           <div>
-            <h3>${ex.examTitle} ${statusPill}</h3>
+            <h3>${ex.examTitle} ${statusBadge}</h3>
             <div class="exam-meta">
               <strong>Questions:</strong> ${ex.questions.length} &nbsp;|&nbsp;
               <strong>Time Limit:</strong> ${ex.durationMinutes} Minutes &nbsp;|&nbsp;
-              <strong>Answer Key:</strong> ${ex.resultsReleased ? '<span style="color:#16a34a;font-weight:bold;">Released</span>' : '<span style="color:#dc2626;font-weight:bold;">Locked</span>'}
+              <strong>Answer Key:</strong> ${ex.resultsReleased ? '<span style="color:#16a34a;font-weight:bold;">Released</span>' : '<span style="color:#64748b;font-weight:bold;">Pending Release</span>'}
             </div>
           </div>
-          <div>${actionHtml}</div>
+          <div>${actionBtnHtml}</div>
         </div>
       `;
     });
+
+    if (firstSubmittedId) {
+      await viewExamResult(firstSubmittedId, false);
+    }
   }
 
+  async function findCorrectOptionIndex(qObj, qIdx) {
+    if (typeof qObj.answer === "number") return qObj.answer;
+    if (qObj.answerHash) {
+      for (let optIdx = 0; optIdx < qObj.options.length; optIdx++) {
+        const h = await sha256(`${qIdx}:${optIdx}`);
+        if (h === qObj.answerHash) return optIdx;
+      }
+    }
+    return -1;
+  }
+
+  async function viewExamResult(examId, shouldScroll = true) {
+    const ex = examData.exams.find(e => e.examId === examId);
+    if (!ex) return;
+
+    const attemptRaw = localStorage.getItem(getAttemptKey(currentCandidate.id, examId));
+    const attempt = attemptRaw ? JSON.parse(attemptRaw) : null;
+    if (!attempt || !attempt.submitted) return;
+
+    const card = document.getElementById("resultSectionCard");
+    const titleEl = document.getElementById("resultSectionTitle");
+    const bodyEl = document.getElementById("resultSectionBody");
+    const csvBtn = document.getElementById("downloadCsvBtn");
+
+    card.classList.remove("hidden");
+    titleEl.textContent = `2. Result & Answer Key — ${ex.examTitle}`;
+
+    const attemptedCnt = attempt.responses.filter(r => r.selected !== null).length;
+
+    // If results are NOT released yet by Admin
+    if (!ex.resultsReleased) {
+      csvBtn.classList.add("hidden");
+      bodyEl.innerHTML = `
+        <div style="font-size:13px; color:#334155; margin-bottom:10px;">
+          <strong>Submitted On:</strong> ${attempt.submittedAt || "Recorded"} &nbsp;|&nbsp;
+          <strong>Attempted:</strong> ${attemptedCnt} / ${ex.questions.length} &nbsp;|&nbsp;
+          <strong>Proctoring Warnings:</strong> ${attempt.tabWarnings} / ${attempt.maxTabWarnings}
+        </div>
+        <div class="locked-notice">
+          <strong>🔒 Responses Recorded — Answer Key Pending Admin Release</strong><br>
+          Your answers are safely saved. Once the Administrator clicks <strong>Release Results</strong>, your full scorecard, chosen answers, and official correct answers will appear right here.
+        </div>
+      `;
+      if (shouldScroll) card.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    // Results ARE released -> Evaluate and render full Scorecard + Chosen vs Correct Answer Q&A
+    csvBtn.classList.remove("hidden");
+    currentCsvRows = [];
+    currentCsvExamTitle = ex.examTitle;
+
+    let totalScore = 0, maxScore = 0, correct = 0, wrong = 0, unattempted = 0;
+    let qaCardsHtml = "";
+
+    for (let idx = 0; idx < ex.questions.length; idx++) {
+      const q = ex.questions[idx];
+      const pos = q.pos ?? 4;
+      const neg = q.neg ?? 1;
+      maxScore += pos;
+      const sel = attempt.responses[idx] ? attempt.responses[idx].selected : null;
+      const corrIdx = await findCorrectOptionIndex(q, idx);
+
+      let status = "Unattempted", marks = 0, cls = "unattempted";
+      if (sel === null) {
+        unattempted++;
+      } else if (sel === corrIdx) {
+        correct++; totalScore += pos; status = "Correct"; marks = pos; cls = "correct";
+      } else {
+        wrong++; totalScore -= neg; status = "Wrong"; marks = -neg; cls = "wrong";
+      }
+
+      const chosenText = sel !== null ? `(${String.fromCharCode(65 + sel)}) ${q.options[sel]}` : "Not Attempted";
+      const correctText = corrIdx >= 0 ? `(${String.fromCharCode(65 + corrIdx)}) ${q.options[corrIdx]}` : "N/A";
+
+      currentCsvRows.push({
+        qNo: idx + 1,
+        section: q.section || "General",
+        question: q.q,
+        chosen: chosenText,
+        correct: correctText,
+        status,
+        marks
+      });
+
+      let optionsHtml = "";
+      q.options.forEach((optText, oIdx) => {
+        let optClass = "opt-row";
+        let tag = "";
+        if (oIdx === corrIdx) {
+          optClass += " opt-correct";
+          tag = " ✓ [Correct Answer]";
+        }
+        if (oIdx === sel && oIdx !== corrIdx) {
+          optClass += " opt-wrong";
+          tag = " ✖ [Your Chosen Answer]";
+        } else if (oIdx === sel && oIdx === corrIdx) {
+          tag = " ✓ [Your Chosen Answer — Correct]";
+        }
+        optionsHtml += `<div class="${optClass}">(${String.fromCharCode(65 + oIdx)}) ${optText}<strong>${tag}</strong></div>`;
+      });
+
+      qaCardsHtml += `
+        <div class="qa-block ${cls}">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#475569; margin-bottom:6px;">
+            <span><strong>Question ${idx + 1}</strong> [${q.section || "General"}]</span>
+            <span>Status: <strong>${status}</strong> (${marks >= 0 ? "+" + marks : marks} marks)</span>
+          </div>
+          <div style="font-size:15px; font-weight:bold; margin-bottom:6px; color:#0f172a;">${q.q}</div>
+          <div style="font-size:13px; margin-bottom:8px;">
+            <span><strong>Your Chosen Answer:</strong> ${chosenText}</span> &nbsp;|&nbsp;
+            <span style="color:#15803d;"><strong>Correct Answer:</strong> ${correctText}</span>
+          </div>
+          ${optionsHtml}
+        </div>
+      `;
+    }
+
+    bodyEl.innerHTML = `
+      <div style="font-size:13px; color:#334155; margin-bottom:8px;">
+        <strong>Submitted On:</strong> ${attempt.submittedAt || "Recorded"} &nbsp;|&nbsp;
+        <strong>Proctoring Warnings:</strong> ${attempt.tabWarnings} / ${attempt.maxTabWarnings}
+      </div>
+      <table>
+        <tr>
+          <th>Total Questions</th>
+          <th>Correct</th>
+          <th>Incorrect</th>
+          <th>Unattempted</th>
+          <th>Final Score</th>
+        </tr>
+        <tr>
+          <td>${ex.questions.length}</td>
+          <td style="color:#16a34a; font-weight:bold;">${correct}</td>
+          <td style="color:#dc2626; font-weight:bold;">${wrong}</td>
+          <td>${unattempted}</td>
+          <td style="font-size:15px; font-weight:bold; color:#1e4b8f;">${totalScore} / ${maxScore}</td>
+        </tr>
+      </table>
+      <h3 style="margin-top:16px; color:#0f172a; font-size:16px;">Question-by-Question Review (Chosen vs. Correct Answer)</h3>
+      ${qaCardsHtml}
+    `;
+
+    if (shouldScroll) card.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function downloadCurrentResultCSV() {
+    if (!currentCsvRows.length) return;
+    let csv = "Portal,Candidate_ID,Candidate_Name,Exam,Q_No,Section,Question,Chosen_Answer,Correct_Answer,Status,Marks\n";
+    currentCsvRows.forEach(r => {
+      csv += `"BUDDIESHALL","${currentCandidate.id}","${currentCandidate.name}","${currentCsvExamTitle}",${r.qNo},"${r.section}","${r.question.replace(/"/g, '""')}","${r.chosen}","${r.correct}",${r.status},${r.marks}\n`;
+    });
+    const blob = new Blob([csv], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${currentCandidate.id}_${currentCsvExamTitle.replace(/\s+/g, "_")}_Result.csv`;
+    a.click();
+  }
+
+  /* =========================================================
+     ACTIVE EXAM ENGINE
+  ========================================================= */
   function requestFullScreenSafe() {
     const el = document.documentElement;
     if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
@@ -498,13 +745,16 @@
 
   function startOrResumeExam(examId) {
     const examObj = examData.exams.find(e => e.examId === examId);
-    if (!examObj) return;
+    if (!examObj || (examObj.status || "live") !== "live") {
+      alert("This examination is not currently open for writing.");
+      return;
+    }
 
     const existingRaw = localStorage.getItem(getAttemptKey(currentCandidate.id, examId));
     if (existingRaw) {
       state = JSON.parse(existingRaw);
       if (state.submitted) {
-        window.location.href = `results.html?exam=${encodeURIComponent(examId)}`;
+        viewExamResult(examId);
         return;
       }
       state.examActive = true;
@@ -535,7 +785,7 @@
   }
 
   function launchExamUI() {
-    document.getElementById("dashboardView").classList.add("hidden");
+    document.getElementById("portalView").classList.add("hidden");
     document.getElementById("examView").classList.remove("hidden");
 
     document.getElementById("headerExamTitle").textContent = state.examTitle;
@@ -551,7 +801,6 @@
     enableAntiCheatingListeners();
   }
 
-  // Proctoring
   let listenersAttached = false;
   let proctorDebounce = false;
   function enableAntiCheatingListeners() {
@@ -785,7 +1034,7 @@
     }
   }
 
-  function submitExam() {
+  async function submitExam() {
     clearInterval(timerInterval);
     state.examActive = false;
     state.submitted = true;
@@ -793,8 +1042,8 @@
     saveState();
 
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    // Redirect directly to the full-page Student Results & Answer Key Portal
-    window.location.href = `results.html?exam=${encodeURIComponent(state.examId)}`;
+    // Switch straight back to the unified Portal Dashboard & open this exam's Result section
+    await showPortalDashboard(state.examId);
   }
 </script>
 </body>
