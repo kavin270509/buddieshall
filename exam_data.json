@@ -1,34 +1,44 @@
 {
-  "portalTitle": "BUDDIESHALL CBT Examination Portal",
+  "portalTitle": "BUDDIESHALL CBT Portal",
+  "syncConfig": {
+    "owner": "",
+    "repo": "",
+    "branch": "main",
+    "token": ""
+  },
   "candidates": [
     {
-      "id": "123",
-      "name": "kavin",
-      "dob": "27052009",
+      "id": "2604101",
+      "name": "Kavin S",
+      "dob": "27-05-2007",
       "center": "BUDDIESHALL CBT Center - Mumbai",
-      "passwordHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-      "photo": "https://api.dicebear.com/7.x/initials/svg?seed=kavin"
+      "passwordHash": "9b8769a4a742959a2d0298c36fb70623f2dfacda8436237df08d8dfd5b37374c",
+      "photo": "https://api.dicebear.com/7.x/avataaars/svg?seed=Kavin"
     }
   ],
   "exams": [
     {
       "examId": "EXAM_01",
-      "examTitle": "BUDDIESHALL Mock Test 01 — Quantitative & Data Analytics",
+      "examTitle": "BUDDIESHALL Mock Test 01 — Quantitative & Analytics",
       "durationMinutes": 30,
       "maxTabWarnings": 3,
       "status": "live",
       "resultsReleased": false,
+      "assignedCandidates": [],
       "questions": [
         {
           "section": "Quantitative Aptitude",
           "q": "If the mean of 5 observations x, x+2, x+4, x+6, and x+8 is 11, what is the mean of the last three observations?",
-          "options": [
-            "11",
-            "13",
-            "15",
-            "17"
-          ],
+          "options": ["11", "13", "15", "17"],
           "answerHash": "602135a45c3c6f1860e55d00a0814c01540f5355a93450b60d0f3a41d80d3a51",
+          "pos": 4,
+          "neg": 1
+        },
+        {
+          "section": "Data Interpretation",
+          "q": "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
+          "options": ["Arithmetic Mean", "Median", "Range", "Standard Deviation"],
+          "answerHash": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
           "pos": 4,
           "neg": 1
         }
