@@ -65,24 +65,51 @@
 
     .login-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94);
-      display: flex; align-items: center; justify-content: center; z-index: 100;
+      display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
-    .login-box { background: #fff; padding: 28px; border-radius: 8px; width: 100%; max-width: 400px; }
+    .login-box { background: #fff; padding: 26px; border-radius: 8px; width: 100%; max-width: 460px; }
+    .token-setup-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+      padding: 12px; margin-top: 12px; margin-bottom: 14px;
+    }
     .hidden { display: none !important; }
     @media (max-width: 780px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
-<!-- ADMIN LOGIN GATE -->
+<!-- ADMIN LOGIN + ONE-TIME GITHUB TOKEN GATE -->
 <div id="adminLoginModal" class="login-overlay">
   <div class="login-box">
-    <h2 style="color:var(--primary); margin-bottom:14px;">BUDDIESHALL Admin Login</h2>
+    <h2 style="color:var(--primary); margin-bottom:6px;">BUDDIESHALL Admin Login</h2>
+    <p style="font-size:12px; color:#64748b; margin-bottom:14px;">Enter your admin password. GitHub sync details are saved permanently in this browser.</p>
+
     <div class="form-group">
-      <label>Admin Password</label>
-      <input type="password" id="adminPassInput" placeholder="Enter password" onkeydown="if(event.key==='Enter') checkAdminLogin()" />
+      <label>Admin Password *</label>
+      <input type="password" id="adminPassInput" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') checkAdminLogin()" />
     </div>
-    <button class="btn-primary" style="width:100%;" onclick="checkAdminLogin()">Unlock Admin Dashboard</button>
+
+    <div class="token-setup-box">
+      <div style="font-size:12px; font-weight:bold; color:#1e3a8a; margin-bottom:8px;">
+        GitHub Auto-Sync (One-Time Setup — Saved Automatically)
+      </div>
+      <div class="grid-2">
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>GitHub Username</label>
+          <input type="text" id="loginGhOwner" placeholder="username" />
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Repository Name</label>
+          <input type="text" id="loginGhRepo" placeholder="repo-name" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>GitHub Personal Access Token (<code>github_pat_...</code>)</label>
+        <input type="password" id="loginGhToken" placeholder="Paste token once (auto-saved in browser)" />
+      </div>
+    </div>
+
+    <button class="btn-primary" style="width:100%; padding:11px;" onclick="checkAdminLogin()">Unlock Admin Dashboard</button>
     <div id="adminErr" style="color:#dc2626; font-size:13px; margin-top:8px;"></div>
   </div>
 </div>
@@ -94,23 +121,20 @@
 
 <div class="container">
 
-  <!-- GITHUB AUTO-SYNC CONNECTION CARD -->
+  <!-- GITHUB AUTO-SYNC STATUS BAR -->
   <div class="card" style="background:#f8fafc; border-color:#94a3b8;">
-    <h2>GitHub Auto-Update Connection (Instant Push to Repo)</h2>
-    <p style="font-size:13px; color:#475569; margin-bottom:12px;">
-      Connect your repository once. Every time you add/delete candidates, update questions, or toggle Result Release, <code>exam_data.json</code> will automatically commit & push to GitHub.
-    </p>
+    <h2>GitHub Auto-Update Connection (Saved in Browser)</h2>
     <div class="grid-4">
       <div class="form-group" style="margin-bottom:0;">
         <label>GitHub Username</label>
-        <input type="text" id="ghOwner" placeholder="e.g., kavins-dev" onchange="saveGithubConfig()" />
+        <input type="text" id="ghOwner" onchange="saveGithubConfig()" />
       </div>
       <div class="form-group" style="margin-bottom:0;">
         <label>Repository Name</label>
-        <input type="text" id="ghRepo" placeholder="e.g., buddieshall-cbt" onchange="saveGithubConfig()" />
+        <input type="text" id="ghRepo" onchange="saveGithubConfig()" />
       </div>
       <div class="form-group" style="margin-bottom:0;">
-        <label>GitHub Token (Contents: Read & Write)</label>
+        <label>GitHub Token (Saved Permanently)</label>
         <input type="password" id="ghToken" placeholder="github_pat_..." onchange="saveGithubConfig()" />
       </div>
       <div class="form-group" style="margin-bottom:0;">
@@ -119,10 +143,10 @@
       </div>
     </div>
     <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center;">
-      <button class="btn-sync" onclick="pushToGithub('Manual sync from BUDDIESHALL Admin')">🔄 Connect & Push Now</button>
-      <button class="btn-export" onclick="exportExamJson()">⬇ Backup JSON Locally</button>
+      <button class="btn-sync" onclick="pushToGithub('Manual sync from BUDDIESHALL Admin')">🔄 Push to GitHub Now</button>
+      <button class="btn-export" onclick="exportExamJson()">⬇ Download JSON Backup</button>
     </div>
-    <div id="syncStatusBar" class="sync-banner">Not connected yet — enter your GitHub details above to enable auto-push.</div>
+    <div id="syncStatusBar" class="sync-banner">Checking connection...</div>
   </div>
 
   <!-- RESULT RELEASE BAR -->
@@ -277,7 +301,6 @@
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
-  // UTF-8 Safe Base64 Encoder/Decoder for GitHub Contents API
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
     let bin = "";
@@ -292,20 +315,8 @@
     return new TextDecoder().decode(bytes);
   }
 
-  async function checkAdminLogin() {
-    const val = document.getElementById("adminPassInput").value;
-    const h = await sha256(val);
-    if (h === ADMIN_PASS_HASH) {
-      document.getElementById("adminLoginModal").classList.add("hidden");
-      loadGithubConfig();
-      await loadExistingJson();
-    } else {
-      document.getElementById("adminErr").textContent = "Incorrect administrator password.";
-    }
-  }
-
-  function loadGithubConfig() {
-    // Auto-detect username and repo name from github.io URL if hosted on GitHub Pages
+  // Pre-fill saved GitHub details onto the login screen immediately
+  window.onload = () => {
     const host = window.location.hostname;
     const pathParts = window.location.pathname.split("/").filter(Boolean);
     let defaultOwner = "";
@@ -316,13 +327,40 @@
     }
 
     const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY) || "{}");
-    document.getElementById("ghOwner").value = saved.owner || defaultOwner;
-    document.getElementById("ghRepo").value = saved.repo || defaultRepo;
-    document.getElementById("ghToken").value = saved.token || "";
-    document.getElementById("ghBranch").value = saved.branch || "main";
+    document.getElementById("loginGhOwner").value = saved.owner || defaultOwner;
+    document.getElementById("loginGhRepo").value = saved.repo || defaultRepo;
+    document.getElementById("loginGhToken").value = saved.token || "";
+  };
 
-    if (saved.token && (saved.owner || defaultOwner) && (saved.repo || defaultRepo)) {
-      setSyncStatus("✓ GitHub Auto-Sync Ready. Any changes you make will automatically push to exam_data.json.", "sync-ok");
+  async function checkAdminLogin() {
+    const val = document.getElementById("adminPassInput").value;
+    const h = await sha256(val);
+    if (h === ADMIN_PASS_HASH) {
+      // Save GitHub details entered on login screen permanently into localStorage
+      const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY) || "{}");
+      const cfg = {
+        owner: document.getElementById("loginGhOwner").value.trim(),
+        repo: document.getElementById("loginGhRepo").value.trim(),
+        token: document.getElementById("loginGhToken").value.trim(),
+        branch: saved.branch || "main"
+      };
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+
+      document.getElementById("ghOwner").value = cfg.owner;
+      document.getElementById("ghRepo").value = cfg.repo;
+      document.getElementById("ghToken").value = cfg.token;
+      document.getElementById("ghBranch").value = cfg.branch;
+
+      if (cfg.token && cfg.owner && cfg.repo) {
+        setSyncStatus("✓ GitHub Token Loaded from Browser Storage. Auto-sync is active.", "sync-ok");
+      } else {
+        setSyncStatus("⚠ No GitHub Token saved yet — paste your token above to enable automatic GitHub updates.", "sync-err");
+      }
+
+      document.getElementById("adminLoginModal").classList.add("hidden");
+      await loadExistingJson();
+    } else {
+      document.getElementById("adminErr").textContent = "Incorrect administrator password.";
     }
   }
 
@@ -334,6 +372,9 @@
       branch: document.getElementById("ghBranch").value.trim() || "main"
     };
     localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+    if (cfg.token && cfg.owner && cfg.repo) {
+      setSyncStatus("✓ GitHub settings saved permanently in this browser.", "sync-ok");
+    }
     return cfg;
   }
 
@@ -343,7 +384,6 @@
     bar.className = "sync-banner " + (cls || "");
   }
 
-  // Load latest exam_data.json directly from GitHub API (bypasses CDN cache) or fallback to ./exam_data.json
   async function loadExistingJson() {
     const cfg = saveGithubConfig();
     if (cfg.owner && cfg.repo && cfg.token) {
@@ -379,11 +419,10 @@
     renderAll();
   }
 
-  // Automatically commit & push updated exam_data.json to GitHub
   async function pushToGithub(commitMsg) {
     const cfg = saveGithubConfig();
     if (!cfg.owner || !cfg.repo || !cfg.token) {
-      setSyncStatus("⚠ Saved in browser only — enter GitHub Username, Repo, and Token above to auto-update GitHub.", "sync-err");
+      setSyncStatus("⚠ Saved in browser only — paste your GitHub Token above to auto-update GitHub.", "sync-err");
       return;
     }
 
@@ -391,7 +430,6 @@
     const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json`;
 
     try {
-      // 1. Fetch current SHA of exam_data.json (if it already exists)
       let currentSha = null;
       const getRes = await fetch(`${apiUrl}?ref=${cfg.branch}&t=${Date.now()}`, {
         headers: {
@@ -404,7 +442,6 @@
         currentSha = existing.sha;
       }
 
-      // 2. PUT updated JSON content
       const payload = {
         message: commitMsg || "Update BUDDIESHALL exam_data.json",
         content: utf8ToBase64(JSON.stringify(data, null, 2)),
