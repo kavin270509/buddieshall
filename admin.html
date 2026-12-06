@@ -25,6 +25,7 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1.4fr 0.8fr; gap: 10px; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #475569; }
     .form-group input, .form-group select, .form-group textarea {
@@ -38,7 +39,8 @@
     .btn-primary { background: var(--primary); }
     .btn-success { background: #16a34a; }
     .btn-danger { background: #dc2626; padding: 6px 10px; font-size: 12px; }
-    .btn-export { background: #d97706; font-size: 14px; padding: 11px 18px; }
+    .btn-export { background: #d97706; font-size: 13px; padding: 10px 14px; }
+    .btn-sync { background: #0284c7; font-size: 13px; padding: 10px 14px; }
     .btn-release-on { background: #16a34a; font-size: 14px; padding: 11px 18px; }
     .btn-release-off { background: #64748b; font-size: 14px; padding: 11px 18px; }
 
@@ -47,6 +49,14 @@
     }
     .pill-locked { background: #fee2e2; color: #991b1b; }
     .pill-released { background: #dcfce7; color: #166534; }
+
+    .sync-banner {
+      padding: 8px 12px; border-radius: 5px; font-size: 13px; font-weight: bold; margin-top: 8px;
+      background: #f8fafc; border: 1px solid #cbd5e1; color: #334155;
+    }
+    .sync-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .sync-err { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .sync-busy { background: #fef9c3; border-color: #fde047; color: #854d0e; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
     th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
@@ -59,7 +69,7 @@
     }
     .login-box { background: #fff; padding: 28px; border-radius: 8px; width: 100%; max-width: 400px; }
     .hidden { display: none !important; }
-    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -83,7 +93,39 @@
 </header>
 
 <div class="container">
-  <!-- RESULT RELEASE & PUBLISH BAR -->
+
+  <!-- GITHUB AUTO-SYNC CONNECTION CARD -->
+  <div class="card" style="background:#f8fafc; border-color:#94a3b8;">
+    <h2>GitHub Auto-Update Connection (Instant Push to Repo)</h2>
+    <p style="font-size:13px; color:#475569; margin-bottom:12px;">
+      Connect your repository once. Every time you add/delete candidates, update questions, or toggle Result Release, <code>exam_data.json</code> will automatically commit & push to GitHub.
+    </p>
+    <div class="grid-4">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>GitHub Username</label>
+        <input type="text" id="ghOwner" placeholder="e.g., kavins-dev" onchange="saveGithubConfig()" />
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Repository Name</label>
+        <input type="text" id="ghRepo" placeholder="e.g., buddieshall-cbt" onchange="saveGithubConfig()" />
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>GitHub Token (Contents: Read & Write)</label>
+        <input type="password" id="ghToken" placeholder="github_pat_..." onchange="saveGithubConfig()" />
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Branch</label>
+        <input type="text" id="ghBranch" value="main" onchange="saveGithubConfig()" />
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center;">
+      <button class="btn-sync" onclick="pushToGithub('Manual sync from BUDDIESHALL Admin')">🔄 Connect & Push Now</button>
+      <button class="btn-export" onclick="exportExamJson()">⬇ Backup JSON Locally</button>
+    </div>
+    <div id="syncStatusBar" class="sync-banner">Not connected yet — enter your GitHub details above to enable auto-push.</div>
+  </div>
+
+  <!-- RESULT RELEASE BAR -->
   <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; background:#eff6ff; border-color:#93c5fd;">
     <div>
       <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
@@ -91,13 +133,10 @@
         <span id="releaseBadge" class="status-pill pill-locked">LOCKED (Hidden from Students)</span>
       </div>
       <p style="font-size:13px; color:#334155;">
-        Toggle <strong>Release Results</strong> when the exam ends, then click <strong>Download exam_data.json</strong> and upload it to GitHub so students can view their scores & answers.
+        Clicking this button toggles result visibility and automatically pushes the update to GitHub.
       </p>
     </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button id="toggleReleaseBtn" class="btn-release-on" onclick="toggleResultRelease()">🔓 Release Results & Answers</button>
-      <button class="btn-export" onclick="exportExamJson()">⬇ Download exam_data.json</button>
-    </div>
+    <button id="toggleReleaseBtn" class="btn-release-on" onclick="toggleResultRelease()">🔓 Release Results & Answers</button>
   </div>
 
   <!-- 1. EXAM SETTINGS & TIME LIMIT -->
@@ -106,22 +145,22 @@
     <div class="grid-3">
       <div class="form-group">
         <label>Examination Title</label>
-        <input type="text" id="cfgTitle" onchange="syncSettings()" />
+        <input type="text" id="cfgTitle" onchange="syncSettingsAndPush()" />
       </div>
       <div class="form-group">
         <label>Exam Time Limit (Minutes) *</label>
-        <input type="number" id="cfgDuration" min="1" max="360" onchange="syncSettings()" />
+        <input type="number" id="cfgDuration" min="1" max="360" onchange="syncSettingsAndPush()" />
       </div>
       <div class="form-group">
         <label>Max Tab-Switch Warnings</label>
-        <input type="number" id="cfgWarnings" min="1" onchange="syncSettings()" />
+        <input type="number" id="cfgWarnings" min="1" onchange="syncSettingsAndPush()" />
       </div>
     </div>
   </div>
 
   <!-- 2. CANDIDATE MANAGEMENT -->
   <div class="card">
-    <h2>2. Register Candidate (ID, Password & Verification Photo)</h2>
+    <h2>2. Register Candidate (Auto-Updates GitHub on Save)</h2>
     <div class="grid-3">
       <div class="form-group">
         <label>Candidate ID / Roll No *</label>
@@ -150,7 +189,7 @@
         <input type="file" id="cPhotoFile" accept="image/*" />
       </div>
     </div>
-    <button class="btn-success" onclick="addCandidate()">+ Add Candidate</button>
+    <button class="btn-success" onclick="addCandidate()">+ Add Candidate & Push to GitHub</button>
 
     <table>
       <thead>
@@ -169,7 +208,7 @@
 
   <!-- 3. QUESTION BANK BUILDER -->
   <div class="card">
-    <h2>3. Question Bank Builder (Auto-Hashed Answers)</h2>
+    <h2>3. Question Bank Builder (Auto-Updates GitHub on Save)</h2>
     <div class="grid-3">
       <div class="form-group">
         <label>Section Name</label>
@@ -203,7 +242,7 @@
         <option value="3">Option D</option>
       </select>
     </div>
-    <button class="btn-primary" onclick="addQuestion()">+ Add Question to Paper</button>
+    <button class="btn-primary" onclick="addQuestion()">+ Add Question & Push to GitHub</button>
 
     <table>
       <thead>
@@ -222,6 +261,7 @@
 
 <script>
   const ADMIN_PASS_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
+  const GH_CFG_KEY = "buddieshall_gh_sync_config";
 
   let data = {
     examTitle: "BUDDIESHALL CBT Examination - 2026",
@@ -237,18 +277,96 @@
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
+  // UTF-8 Safe Base64 Encoder/Decoder for GitHub Contents API
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s/g, ""));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
   async function checkAdminLogin() {
     const val = document.getElementById("adminPassInput").value;
     const h = await sha256(val);
     if (h === ADMIN_PASS_HASH) {
       document.getElementById("adminLoginModal").classList.add("hidden");
-      loadExistingJson();
+      loadGithubConfig();
+      await loadExistingJson();
     } else {
       document.getElementById("adminErr").textContent = "Incorrect administrator password.";
     }
   }
 
+  function loadGithubConfig() {
+    // Auto-detect username and repo name from github.io URL if hosted on GitHub Pages
+    const host = window.location.hostname;
+    const pathParts = window.location.pathname.split("/").filter(Boolean);
+    let defaultOwner = "";
+    let defaultRepo = "";
+    if (host.endsWith(".github.io")) {
+      defaultOwner = host.replace(".github.io", "");
+      if (pathParts.length > 0) defaultRepo = pathParts[0];
+    }
+
+    const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY) || "{}");
+    document.getElementById("ghOwner").value = saved.owner || defaultOwner;
+    document.getElementById("ghRepo").value = saved.repo || defaultRepo;
+    document.getElementById("ghToken").value = saved.token || "";
+    document.getElementById("ghBranch").value = saved.branch || "main";
+
+    if (saved.token && (saved.owner || defaultOwner) && (saved.repo || defaultRepo)) {
+      setSyncStatus("✓ GitHub Auto-Sync Ready. Any changes you make will automatically push to exam_data.json.", "sync-ok");
+    }
+  }
+
+  function saveGithubConfig() {
+    const cfg = {
+      owner: document.getElementById("ghOwner").value.trim(),
+      repo: document.getElementById("ghRepo").value.trim(),
+      token: document.getElementById("ghToken").value.trim(),
+      branch: document.getElementById("ghBranch").value.trim() || "main"
+    };
+    localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+    return cfg;
+  }
+
+  function setSyncStatus(msg, cls) {
+    const bar = document.getElementById("syncStatusBar");
+    bar.textContent = msg;
+    bar.className = "sync-banner " + (cls || "");
+  }
+
+  // Load latest exam_data.json directly from GitHub API (bypasses CDN cache) or fallback to ./exam_data.json
   async function loadExistingJson() {
+    const cfg = saveGithubConfig();
+    if (cfg.owner && cfg.repo && cfg.token) {
+      try {
+        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json?ref=${cfg.branch}`;
+        const res = await fetch(apiUrl, {
+          headers: {
+            "Authorization": `Bearer ${cfg.token}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+        if (res.ok) {
+          const fileMeta = await res.json();
+          data = JSON.parse(base64ToUtf8(fileMeta.content));
+          if (typeof data.resultsReleased !== "boolean") data.resultsReleased = false;
+          renderAll();
+          return;
+        }
+      } catch (e) {
+        console.warn("GitHub API fetch fallback:", e);
+      }
+    }
+
     try {
       const res = await fetch("./exam_data.json?t=" + Date.now());
       if (res.ok) {
@@ -256,14 +374,70 @@
         if (typeof data.resultsReleased !== "boolean") data.resultsReleased = false;
       }
     } catch (e) {
-      console.log("Starting with blank exam_data.json");
+      console.log("Starting with fresh exam_data.json");
     }
     renderAll();
   }
 
-  function toggleResultRelease() {
+  // Automatically commit & push updated exam_data.json to GitHub
+  async function pushToGithub(commitMsg) {
+    const cfg = saveGithubConfig();
+    if (!cfg.owner || !cfg.repo || !cfg.token) {
+      setSyncStatus("⚠ Saved in browser only — enter GitHub Username, Repo, and Token above to auto-update GitHub.", "sync-err");
+      return;
+    }
+
+    setSyncStatus("⏳ Pushing update to GitHub repository...", "sync-busy");
+    const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json`;
+
+    try {
+      // 1. Fetch current SHA of exam_data.json (if it already exists)
+      let currentSha = null;
+      const getRes = await fetch(`${apiUrl}?ref=${cfg.branch}&t=${Date.now()}`, {
+        headers: {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json"
+        }
+      });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        currentSha = existing.sha;
+      }
+
+      // 2. PUT updated JSON content
+      const payload = {
+        message: commitMsg || "Update BUDDIESHALL exam_data.json",
+        content: utf8ToBase64(JSON.stringify(data, null, 2)),
+        branch: cfg.branch
+      };
+      if (currentSha) payload.sha = currentSha;
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!putRes.ok) {
+        const errData = await putRes.json();
+        throw new Error(errData.message || `HTTP ${putRes.status}`);
+      }
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      setSyncStatus(`✓ Auto-updated GitHub (${cfg.owner}/${cfg.repo}) at ${timeStr}. Live site updates in ~20s.`, "sync-ok");
+    } catch (err) {
+      setSyncStatus(`✖ GitHub Auto-Push Failed: ${err.message}`, "sync-err");
+    }
+  }
+
+  async function toggleResultRelease() {
     data.resultsReleased = !data.resultsReleased;
     renderReleaseUI();
+    await pushToGithub(data.resultsReleased ? "Release BUDDIESHALL results & answer key" : "Lock BUDDIESHALL results");
   }
 
   function renderReleaseUI() {
@@ -318,10 +492,11 @@
     });
   }
 
-  function syncSettings() {
+  async function syncSettingsAndPush() {
     data.examTitle = document.getElementById("cfgTitle").value.trim();
     data.durationMinutes = parseInt(document.getElementById("cfgDuration").value, 10) || 30;
     data.maxTabWarnings = parseInt(document.getElementById("cfgWarnings").value, 10) || 3;
+    await pushToGithub("Update BUDDIESHALL exam settings");
   }
 
   function compressPhotoToBase64(file) {
@@ -373,11 +548,14 @@
     document.getElementById("cPass").value = "";
     document.getElementById("cPhotoFile").value = "";
     renderAll();
+
+    await pushToGithub(`Add candidate ${id} (${name})`);
   }
 
-  function removeCandidate(idx) {
-    data.candidates.splice(idx, 1);
+  async function removeCandidate(idx) {
+    const removed = data.candidates.splice(idx, 1)[0];
     renderAll();
+    await pushToGithub(`Remove candidate ${removed ? removed.id : idx}`);
   }
 
   async function addQuestion() {
@@ -406,15 +584,20 @@
     document.getElementById("qText").value = "";
     ["opt0", "opt1", "opt2", "opt3"].forEach(id => document.getElementById(id).value = "");
     renderAll();
+
+    await pushToGithub(`Add question #${qIndex + 1}`);
   }
 
-  function removeQuestion(idx) {
+  async function removeQuestion(idx) {
     data.questions.splice(idx, 1);
     renderAll();
+    await pushToGithub(`Remove question #${idx + 1}`);
   }
 
   function exportExamJson() {
-    syncSettings();
+    data.examTitle = document.getElementById("cfgTitle").value.trim();
+    data.durationMinutes = parseInt(document.getElementById("cfgDuration").value, 10) || 30;
+    data.maxTabWarnings = parseInt(document.getElementById("cfgWarnings").value, 10) || 3;
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
