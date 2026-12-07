@@ -31,7 +31,6 @@
     }
     .card h2 { font-size: 17px; color: var(--blue); margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
 
-    /* Live Clock Bar */
     .clock-bar {
       background: #0f172a; color: #f8fafc; padding: 10px 16px; border-radius: 6px;
       margin-bottom: 16px; border-left: 4px solid #f59e0b; font-size: 13px;
@@ -39,7 +38,6 @@
     }
     .clock-bar span { font-family: monospace; color: #fde047; font-weight: bold; }
 
-    /* Forms & Buttons */
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #475569; }
     .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px; }
@@ -54,11 +52,9 @@
     .btn-red { background: var(--red); }
     .btn-light { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
 
-    /* Profile Strip */
     .profile-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .avatar { width: 70px; height: 82px; object-fit: cover; border-radius: 6px; border: 2px solid var(--blue); }
 
-    /* Merged Exam + Result Card */
     .exam-box {
       border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 12px; background: #f8fafc; overflow: hidden;
     }
@@ -71,7 +67,6 @@
     .pill-closed { background: #fee2e2; color: #991b1b; }
     .pill-done { background: #dbeafe; color: #1e40af; }
 
-    /* Inline Expanded Result Drawer inside the Exam Card */
     .inline-result-drawer {
       background: #fff; border-top: 2px solid #cbd5e1; padding: 18px;
     }
@@ -95,7 +90,6 @@
     .opt-line.is-correct { background: #dcfce7; border-color: #22c55e; font-weight: bold; color: #14532d; }
     .opt-line.is-wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
 
-    /* Active Exam Workspace */
     .cbt-screen { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     .hdr-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .timer-box { background: #0f2952; padding: 6px 12px; border-radius: 4px; font-weight: bold; color: #fde047; font-size: 15px; }
@@ -128,7 +122,6 @@
     .st-marked-answered { background: #5a32a3; color: #fff; border-radius: 50%; outline: 2px solid #22c55e; }
     .pal-btn.current { outline: 2px solid #000; outline-offset: 1px; }
 
-    /* Scientific Calculator */
     .calc-window {
       position: fixed; top: 75px; right: 310px; width: 295px;
       background: #1e293b; color: #fff; border-radius: 8px;
@@ -205,7 +198,6 @@
       <span id="liveClock">Loading...</span>
     </div>
 
-    <!-- Candidate Identity Card -->
     <div class="card">
       <div class="profile-row">
         <img id="candPhoto" class="avatar" src="" alt="Photo" />
@@ -221,7 +213,6 @@
       </div>
     </div>
 
-    <!-- Merged Examinations & Results List -->
     <div class="card">
       <h2>Examinations, Results & Answer Keys</h2>
       <p style="font-size:13px; color:#475569;">
@@ -352,13 +343,6 @@
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
-  function utf8ToBase64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = "";
-    bytes.forEach(b => bin += String.fromCharCode(b));
-    return btoa(bin);
-  }
-
   function formatLiveTime(d) {
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -377,16 +361,19 @@
     document.getElementById("liveClock").textContent = formatLiveTime(new Date());
 
     try {
-      const [exRes, subRes] = await Promise.all([
-        fetch("./exam_data.json?t=" + Date.now()),
-        fetch("./submissions.json?t=" + Date.now()).catch(() => null)
-      ]);
+      const exRes = await fetch("./exam_data.json?t=" + Date.now());
       if (!exRes.ok) throw new Error();
       examData = await exRes.json();
 
-      if (subRes && subRes.ok) {
-        const subJson = await subRes.json();
-        allSubmissions = Array.isArray(subJson.records) ? subJson.records : [];
+      // Fetch live attendance & batch scores from Google Sheets Web App
+      if (examData.submissionApiUrl) {
+        try {
+          const subRes = await fetch(examData.submissionApiUrl + "?t=" + Date.now());
+          if (subRes.ok) {
+            const subJson = await subRes.json();
+            allSubmissions = Array.isArray(subJson.records) ? subJson.records : [];
+          }
+        } catch (e) {}
       }
 
       document.getElementById("portalHeading").textContent = examData.portalTitle || "BUDDIESHALL CBT Portal";
@@ -438,7 +425,6 @@
   }
 
   function getStudentAttempt(examId) {
-    // Merge local browser record & centralized submissions.json record
     const localRaw = localStorage.getItem(attemptKey(candidate.id, examId));
     const localAtt = localRaw ? JSON.parse(localRaw) : null;
     if (localAtt && localAtt.submitted) return localAtt;
@@ -482,10 +468,13 @@
       return;
     }
 
+    let firstSubmitted = autoExpandExamId;
+
     for (const ex of allowedExams) {
       const st = ex.status || "live";
       const att = getStudentAttempt(ex.examId);
       const done = Boolean(att && att.submitted);
+      if (done && !firstSubmitted) firstSubmitted = ex.examId;
       const isExpanded = expandedExamId === ex.examId;
 
       let pill = st === "live" ? `<span class="pill pill-live">LIVE</span>` : `<span class="pill pill-closed">CLOSED</span>`;
@@ -566,19 +555,16 @@
             <strong>Attempted:</strong> ${attemptedCnt} / ${ex.questions.length}
           </p>
           <div style="background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; padding:12px; border-radius:6px; margin-top:10px; font-size:13px;">
-            🔒 <strong>Result Key Locked.</strong> Once the Administrator releases results, your Score, Rank, Percentile, Chosen Answers, and Official Correct Answers will appear here.
+            🔒 <strong>Result Key Locked.</strong> Your attendance and responses have been recorded automatically. Once the Administrator releases results, your Score, Rank, Percentile, Chosen Answers, and Official Correct Answers will appear here.
           </div>
         </div>
       `;
     }
 
-    // Calculate current student's score
     const mySelected = att.responses.map(r => r.selected);
     const myStats = await computeScoreForSelections(ex, mySelected);
 
-    // Compute Rank & Percentile across all attended students for this exam
     const examRecords = allSubmissions.filter(r => r.examId === ex.examId);
-    // Ensure current student is included in pool even if offline
     if (!examRecords.some(r => r.candidateId.toLowerCase() === candidate.id.toLowerCase())) {
       examRecords.push({ candidateId: candidate.id, selectedOptions: mySelected });
     }
@@ -595,7 +581,6 @@
     const countLessOrEqual = allScores.filter(s => s <= myStats.score).length;
     const percentile = ((countLessOrEqual / totalAttended) * 100).toFixed(2);
 
-    // Build Question-by-Question Review
     let cardsHtml = "";
     for (let i = 0; i < ex.questions.length; i++) {
       const q = ex.questions[i];
@@ -648,51 +633,23 @@
     `;
   }
 
-  /* =========================================================
-     PUSH SUBMISSION TO CENTRALIZED submissions.json ON GITHUB
-  ========================================================= */
-  async function syncSubmissionToGithub(record) {
-    const cfg = examData && examData.syncConfig;
-    if (!cfg || !cfg.owner || !cfg.repo || !cfg.token) return;
+  async function syncSubmissionToSheet(record) {
+    const idx = allSubmissions.findIndex(
+      r => r.examId === record.examId && r.candidateId.toLowerCase() === record.candidateId.toLowerCase()
+    );
+    if (idx >= 0) allSubmissions[idx] = record;
+    else allSubmissions.push(record);
 
-    const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/submissions.json`;
+    if (!examData || !examData.submissionApiUrl || examData.submissionApiUrl.startsWith("PASTE_")) return;
     try {
-      let sha = null;
-      let records = [];
-      const getRes = await fetch(`${apiUrl}?ref=${cfg.branch || "main"}&t=${Date.now()}`, {
-        headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
-      });
-      if (getRes.ok) {
-        const meta = await getRes.json();
-        sha = meta.sha;
-        const bin = atob(meta.content.replace(/\s/g, ""));
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const parsed = JSON.parse(new TextDecoder().decode(bytes));
-        records = Array.isArray(parsed.records) ? parsed.records : [];
-      }
-
-      // Replace existing record for same candidate+exam if any, else append
-      const idx = records.findIndex(r => r.examId === record.examId && r.candidateId.toLowerCase() === record.candidateId.toLowerCase());
-      if (idx >= 0) records[idx] = record;
-      else records.push(record);
-
-      allSubmissions = records;
-
-      const payload = {
-        message: `Submission: ${record.candidateId} for ${record.examId}`,
-        content: utf8ToBase64(JSON.stringify({ records }, null, 2)),
-        branch: cfg.branch || "main"
-      };
-      if (sha) payload.sha = sha;
-
-      await fetch(apiUrl, {
-        method: "PUT",
-        headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+      await fetch(examData.submissionApiUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(record)
       });
     } catch (e) {
-      console.warn("Centralized submission sync skipped:", e);
+      console.warn("Submission upload failed:", e);
     }
   }
 
@@ -851,7 +808,7 @@
       warnings: state.warns,
       selectedOptions: state.responses.map(r => r.selected)
     };
-    await syncSubmissionToGithub(record);
+    await syncSubmissionToSheet(record);
 
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     await openPortal(state.examId);
