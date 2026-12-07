@@ -5,40 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BUDDIESHALL Admin Panel</title>
   <style>
-    :root { --primary: #1e4b8f; --bg: #f1f5f9; --border: #cbd5e1; }
+    :root {
+      --primary: #1e4b8f;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --sub-bg: #f8fafc;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --input-bg: #ffffff;
+      --assign-bg: #eff6ff;
+      --assign-border: #93c5fd;
+      --absent-row: #fef2f2;
+    }
+
+    body.dark-mode {
+      --primary: #3b82f6;
+      --bg: #0b1120;
+      --card-bg: #111827;
+      --sub-bg: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #1e293b;
+      --assign-bg: #172554;
+      --assign-border: #1d4ed8;
+      --absent-row: #2a1215;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
-    body { background: var(--bg); color: #1e293b; padding-bottom: 50px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 50px; transition: background 0.2s, color 0.2s; }
 
     header {
       background: #0f172a; color: #fff; padding: 14px 24px;
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 3px solid #f59e0b; flex-wrap: wrap; gap: 10px;
     }
+    .hdr-right { display: flex; align-items: center; gap: 12px; }
     header a { color: #93c5fd; text-decoration: none; font-size: 14px; font-weight: bold; }
+    .theme-btn {
+      background: #1e293b; color: #fde047; border: 1px solid #475569;
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+    .theme-btn:hover { background: #334155; }
 
     .container { max-width: 1060px; margin: 22px auto; padding: 0 16px; }
     .card {
-      background: #fff; border: 1px solid var(--border); border-radius: 8px;
-      padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
     .card h2 {
       color: var(--primary); font-size: 17px; margin-bottom: 12px;
-      border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     .form-group { margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #475569; }
-    .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px;
+    .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: var(--muted); }
+    .form-group input, .form-group select, .form-group textarea, select.inline-sel {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px;
+      font-size: 14px; background: var(--input-bg); color: var(--text);
     }
 
     button {
       padding: 8px 14px; border: none; border-radius: 4px; font-weight: bold;
       cursor: pointer; font-size: 12px; color: #fff;
     }
-    .btn-primary { background: var(--primary); font-size: 13px; padding: 9px 16px; }
+    .btn-primary { background: #1e4b8f; font-size: 13px; padding: 9px 16px; }
     .btn-success { background: #16a34a; font-size: 13px; padding: 9px 16px; }
     .btn-purple { background: #6f42c1; }
     .btn-amber { background: #d97706; }
@@ -46,7 +80,7 @@
     .btn-sm { padding: 5px 9px; font-size: 12px; }
 
     .state-group { display: inline-flex; gap: 4px; }
-    .btn-state { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; padding: 5px 9px; }
+    .btn-state { background: var(--sub-bg); color: var(--text); border: 1px solid var(--border); padding: 5px 9px; }
     .btn-state.active-live { background: #16a34a; color: #fff; border-color: #16a34a; }
     .btn-state.active-draft { background: #d97706; color: #fff; border-color: #d97706; }
     .btn-state.active-closed { background: #dc2626; color: #fff; border-color: #dc2626; }
@@ -55,26 +89,29 @@
     .pill-att { background: #dcfce7; color: #166534; }
     .pill-abs { background: #fee2e2; color: #991b1b; }
 
-    .batch-box { background: #f8fafc; border: 1px dashed #64748b; border-radius: 6px; padding: 14px; margin-bottom: 16px; }
-    .assign-box { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px; padding: 14px; margin-top: 12px; }
+    .batch-box { background: var(--sub-bg); border: 1px dashed var(--border); border-radius: 6px; padding: 14px; margin-bottom: 16px; }
+    .assign-box { background: var(--assign-bg); border: 1px solid var(--assign-border); border-radius: 6px; padding: 14px; margin-top: 12px; }
     .chk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 10px 0; }
-    .chk-item { display: flex; align-items: center; gap: 8px; background: #fff; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
+    .chk-item {
+      display: flex; align-items: center; gap: 8px; background: var(--card-bg); color: var(--text);
+      padding: 7px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px;
+    }
 
-    .sync-bar { padding: 8px 12px; border-radius: 5px; font-size: 13px; font-weight: bold; background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; }
+    .sync-bar { padding: 8px 12px; border-radius: 5px; font-size: 13px; font-weight: bold; background: var(--sub-bg); border: 1px solid var(--border); color: var(--text); }
     .sync-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
     .sync-err { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
     .sync-busy { background: #fef9c3; border-color: #fde047; color: #854d0e; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
-    th { background: #f8fafc; }
-    .thumb { width: 38px; height: 44px; object-fit: cover; border-radius: 4px; border: 1px solid #94a3b8; }
+    th { background: var(--sub-bg); }
+    .thumb { width: 38px; height: 44px; object-fit: cover; border-radius: 4px; border: 1px solid #94a3b8; background: #fff; }
 
     .login-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94);
       display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
-    .login-box { background: #fff; padding: 26px; border-radius: 8px; width: 100%; max-width: 420px; }
+    .login-box { background: var(--card-bg); color: var(--text); padding: 26px; border-radius: 8px; width: 100%; max-width: 420px; border: 1px solid var(--border); }
     .hidden { display: none !important; }
     @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
   </style>
@@ -84,13 +121,16 @@
 <!-- ADMIN LOGIN GATE -->
 <div id="adminLoginModal" class="login-overlay">
   <div class="login-box">
-    <h2 style="color:var(--primary); margin-bottom:10px;">BUDDIESHALL Admin Login</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="color:var(--primary);">BUDDIESHALL Admin Login</h2>
+      <button class="theme-btn" onclick="toggleTheme()" id="adminThemeBtn1">🌙 Dark</button>
+    </div>
     <div class="form-group">
       <label>Admin Password *</label>
       <input type="password" id="adminPassInput" placeholder="Enter password" onkeydown="if(event.key==='Enter') checkAdminLogin()" />
     </div>
-    <details style="margin:10px 0; font-size:12px; background:#f8fafc; padding:10px; border-radius:5px; border:1px solid #e2e8f0;">
-      <summary style="cursor:pointer; font-weight:bold; color:#1e3a8a;">GitHub Auto-Sync Settings (Saved Once)</summary>
+    <details style="margin:10px 0; font-size:12px; background:var(--sub-bg); padding:10px; border-radius:5px; border:1px solid var(--border);">
+      <summary style="cursor:pointer; font-weight:bold; color:var(--primary);">GitHub Auto-Sync Settings (Saved Once)</summary>
       <div class="form-group" style="margin-top:8px;">
         <label>GitHub Username</label>
         <input type="text" id="loginGhOwner" placeholder="username" />
@@ -111,7 +151,10 @@
 
 <header>
   <div><strong>BUDDIESHALL — Admin Panel</strong></div>
-  <a href="index.html">Open Student Portal →</a>
+  <div class="hdr-right">
+    <button class="theme-btn" onclick="toggleTheme()" id="adminThemeBtn2">🌙 Dark Mode</button>
+    <a href="index.html">Open Student Portal →</a>
+  </div>
 </header>
 
 <div class="container">
@@ -125,7 +168,7 @@
         <button class="btn-success btn-sm" onclick="loadExistingData()">🔄 Refresh Attendance</button>
       </div>
     </div>
-    <div id="ghSettingsDrawer" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+    <div id="ghSettingsDrawer" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
       <div class="grid-3">
         <div class="form-group" style="margin:0;">
           <label>GitHub Username</label>
@@ -142,7 +185,7 @@
       </div>
       <div class="form-group" style="margin-top:10px; margin-bottom:0;">
         <label>Google Apps Script Submission URL (<code>https://script.google.com/macros/s/.../exec</code>)</label>
-        <input type="text" id="sheetApiUrlInput" placeholder="Paste /exec URL here and press Enter or click outside" onchange="updateSubmissionApiUrl()" />
+        <input type="text" id="sheetApiUrlInput" placeholder="Paste /exec URL here and click outside" onchange="updateSubmissionApiUrl()" />
       </div>
     </div>
   </div>
@@ -170,10 +213,10 @@
 
     <div id="assignStudentsPanel" class="assign-box hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <strong style="color:#1e3a8a; font-size:14px;" id="assignHeading">Assign Students to Exam</strong>
+        <strong style="color:var(--primary); font-size:14px;" id="assignHeading">Assign Students to Exam</strong>
         <button class="btn-danger btn-sm" onclick="document.getElementById('assignStudentsPanel').classList.add('hidden')">✕ Close</button>
       </div>
-      <p style="font-size:12px; color:#334155; margin-top:4px;">
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">
         Leave all unchecked to allow <strong>All Registered Students</strong>, or select specific students:
       </p>
       <div class="chk-grid" id="assignCheckboxes"></div>
@@ -185,16 +228,16 @@
   </div>
 
   <!-- 2. ATTENDANCE, RANKING, PERCENTILE & MARKED RESPONSES -->
-  <div class="card" style="border-color:#93c5fd;">
+  <div class="card" style="border-color:var(--primary);">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
       <h2 style="border:none; margin:0; padding:0;">2. Attendance, Rankings, Percentiles & Marked Answers</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <select id="reportExamSelector" style="padding:7px 10px; border:1px solid var(--border); border-radius:4px; font-weight:bold;" onchange="renderAttendanceAndRanks()"></select>
+        <select id="reportExamSelector" class="inline-sel" style="width:auto; font-weight:bold;" onchange="renderAttendanceAndRanks()"></select>
         <button class="btn-success btn-sm" onclick="downloadMasterResultsCSV()">⬇ Download Whole Results & Q&A (.CSV)</button>
       </div>
     </div>
 
-    <div id="attendanceSummaryLine" style="font-size:13px; color:#334155; margin-bottom:8px;"></div>
+    <div id="attendanceSummaryLine" style="font-size:13px; color:var(--muted); margin-bottom:8px;"></div>
 
     <table>
       <thead>
@@ -212,9 +255,9 @@
       <tbody id="rankingTableBody"></tbody>
     </table>
 
-    <div id="studentAnswersDrawer" class="assign-box hidden" style="background:#f8fafc; border-color:#cbd5e1;">
+    <div id="studentAnswersDrawer" class="assign-box hidden" style="background:var(--sub-bg); border-color:var(--border);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <strong id="drawerStudentTitle" style="color:#0f172a; font-size:14px;">Student Marked Responses</strong>
+        <strong id="drawerStudentTitle" style="font-size:14px;">Student Marked Responses</strong>
         <button class="btn-danger btn-sm" onclick="document.getElementById('studentAnswersDrawer').classList.add('hidden')">✕ Close</button>
       </div>
       <div id="drawerStudentBody"></div>
@@ -225,15 +268,15 @@
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
       <h2 style="border:none; margin:0; padding:0;">3. Questions Bank</h2>
-      <select id="examSelector" style="padding:7px 10px; border:1px solid var(--border); border-radius:4px; font-weight:bold;" onchange="switchActiveExam()"></select>
+      <select id="examSelector" class="inline-sel" style="width:auto; font-weight:bold;" onchange="switchActiveExam()"></select>
     </div>
 
     <div class="batch-box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-        <strong style="font-size:13px; color:#0f172a;">📄 Batch Upload Questions via .CSV (Excel / Google Sheets)</strong>
+        <strong style="font-size:13px;">📄 Batch Upload Questions via .CSV (Excel / Google Sheets)</strong>
         <button class="btn-amber btn-sm" onclick="downloadSampleCSV()">⬇ Download Sample CSV Template</button>
       </div>
-      <p style="font-size:12px; color:#475569; margin-bottom:8px;">
+      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
         Columns: <code>section, question, optionA, optionB, optionC, optionD, correct (A/B/C/D), pos, neg</code>
       </p>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -319,6 +362,7 @@
 <script>
   const ADMIN_PASS_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
   const GH_CFG_KEY = "buddieshall_gh_sync_config";
+  const THEME_KEY = "buddieshall_theme";
 
   let data = {
     portalTitle: "BUDDIESHALL CBT Portal",
@@ -341,6 +385,23 @@
   let selectedExamIdx = 0;
   let assigningExamIdx = 0;
   let computedLeaderboard = [];
+  let pushQueue = Promise.resolve();
+
+  function applySavedTheme() {
+    const isDark = localStorage.getItem(THEME_KEY) === "dark";
+    document.body.classList.toggle("dark-mode", isDark);
+    const label = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    ["adminThemeBtn1", "adminThemeBtn2"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = label;
+    });
+  }
+
+  function toggleTheme() {
+    const nextDark = !document.body.classList.contains("dark-mode");
+    localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light");
+    applySavedTheme();
+  }
 
   async function sha256(str) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -362,6 +423,7 @@
   }
 
   window.onload = () => {
+    applySavedTheme();
     const host = window.location.hostname;
     const pathParts = window.location.pathname.split("/").filter(Boolean);
     let defaultOwner = "", defaultRepo = "";
@@ -458,6 +520,7 @@
     if (cfg.owner && cfg.repo && cfg.token) {
       try {
         const exRes = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json?ref=${cfg.branch}&t=${Date.now()}`, {
+          cache: "no-store",
           headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
         });
         if (exRes.ok) {
@@ -467,14 +530,13 @@
       } catch (e) {}
     } else {
       try {
-        const exRes = await fetch("./exam_data.json?t=" + Date.now());
+        const exRes = await fetch("./exam_data.json?t=" + Date.now(), { cache: "no-store" });
         if (exRes.ok) data = normalizeLoadedData(await exRes.json());
       } catch (e) {}
     }
 
     document.getElementById("sheetApiUrlInput").value = data.submissionApiUrl || "";
 
-    // Fetch live student submissions from Google Sheets Web App
     if (data.submissionApiUrl && !data.submissionApiUrl.startsWith("PASTE_")) {
       try {
         const subRes = await fetch(data.submissionApiUrl + "?t=" + Date.now());
@@ -491,7 +553,12 @@
     renderAll();
   }
 
-  async function pushToGithub(commitMsg) {
+  function pushToGithub(commitMsg) {
+    pushQueue = pushQueue.then(() => executeGithubPush(commitMsg)).catch(() => {});
+    return pushQueue;
+  }
+
+  async function executeGithubPush(commitMsg) {
     const cfg = saveGithubConfig();
     if (!cfg.owner || !cfg.repo || !cfg.token) {
       setSyncStatus("⚠ GitHub Token missing — open 'Sync & Sheet URL Settings' to save your token.", "sync-err");
@@ -499,12 +566,13 @@
     }
 
     const cleanData = normalizeLoadedData(JSON.parse(JSON.stringify(data)));
-
     setSyncStatus("⏳ Updating GitHub...", "sync-busy");
     const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json`;
+
     try {
       let sha = null;
       const getRes = await fetch(`${apiUrl}?ref=${cfg.branch}&t=${Date.now()}`, {
+        cache: "no-store",
         headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
       });
       if (getRes.ok) sha = (await getRes.json()).sha;
@@ -518,6 +586,7 @@
 
       const putRes = await fetch(apiUrl, {
         method: "PUT",
+        cache: "no-store",
         headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
@@ -632,7 +701,7 @@
       `<span style="color:#dc2626;font-weight:bold;">Not Attended: ${notAttendedRows.length}</span>`;
 
     if (computedLeaderboard.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;">No candidates assigned to this exam yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No candidates assigned to this exam yet.</td></tr>`;
       return;
     }
 
@@ -644,7 +713,7 @@
             <td><strong>${row.candidateId}</strong></td>
             <td>${row.name}</td>
             <td><span class="pill pill-att">Attended</span></td>
-            <td><strong>${row.score} / ${row.maxScore}</strong> <span style="font-size:11px;color:#475569;">(✓${row.correct} ✖${row.wrong})</span></td>
+            <td><strong>${row.score} / ${row.maxScore}</strong> <span style="font-size:11px;color:var(--muted);">(✓${row.correct} ✖${row.wrong})</span></td>
             <td><strong>${row.percentile}%</strong></td>
             <td style="font-size:12px;">${row.submittedAt}</td>
             <td><button class="btn-purple btn-sm" onclick="inspectStudentAnswers(${exIdx}, ${rIdx})">View Marked Answers</button></td>
@@ -652,7 +721,7 @@
         `;
       } else {
         tbody.innerHTML += `
-          <tr style="background:#fef2f2;">
+          <tr style="background:var(--absent-row);">
             <td>—</td>
             <td><strong>${row.candidateId}</strong></td>
             <td>${row.name}</td>
@@ -660,7 +729,7 @@
             <td>—</td>
             <td>—</td>
             <td>—</td>
-            <td><span style="font-size:12px;color:#991b1b;">No Attempt</span></td>
+            <td><span style="font-size:12px;color:#ef4444;">No Attempt</span></td>
           </tr>
         `;
       }
@@ -694,7 +763,7 @@
             const markedText = sel !== null ? `(${String.fromCharCode(65 + sel)}) ${q.options[sel]}` : "Not Answered";
             const corrText = cIdx >= 0 ? `(${String.fromCharCode(65 + cIdx)}) ${q.options[cIdx]}` : "N/A";
             const status = sel === null ? "Unattempted" : (sel === cIdx ? "✓ Correct" : "✖ Wrong");
-            const color = sel === null ? "#64748b" : (sel === cIdx ? "#16a34a" : "#dc2626");
+            const color = sel === null ? "#94a3b8" : (sel === cIdx ? "#16a34a" : "#dc2626");
             return `
               <tr>
                 <td>${qi + 1}</td>
@@ -822,7 +891,7 @@
     const box = document.getElementById("assignCheckboxes");
 
     if (data.candidates.length === 0) {
-      box.innerHTML = `<p style="font-size:12px; color:#64748b;">No candidates registered yet.</p>`;
+      box.innerHTML = `<p style="font-size:12px; color:var(--muted);">No candidates registered yet.</p>`;
     } else {
       box.innerHTML = data.candidates.map(c => {
         const checked = assigned.some(aid => aid.toLowerCase() === c.id.toLowerCase()) ? "checked" : "";
@@ -866,8 +935,8 @@
       const assignText = assigned.length === 0 ? "All Students" : `${assigned.length} Selected (${assigned.join(", ")})`;
       return `
         <tr>
-          <td><strong>${ex.examTitle}</strong><br><span style="font-size:11px;color:#64748b;">${ex.questions.length} Questions</span></td>
-          <td><input type="number" value="${ex.durationMinutes}" min="1" style="width:60px;padding:4px;" onchange="updateExamTime(${idx}, this.value)" />m</td>
+          <td><strong>${ex.examTitle}</strong><br><span style="font-size:11px;color:var(--muted);">${ex.questions.length} Questions</span></td>
+          <td><input type="number" value="${ex.durationMinutes}" min="1" style="width:60px;padding:4px;background:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:4px;" onchange="updateExamTime(${idx}, this.value)" />m</td>
           <td>
             <div style="font-size:12px; margin-bottom:4px;">${assignText}</div>
             <button class="btn-purple btn-sm" onclick="openAssignPanel(${idx})">👥 Select Students</button>
