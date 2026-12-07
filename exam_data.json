@@ -1,5 +1,6 @@
 {
   "portalTitle": "BUDDIESHALL CBT Portal",
+  "submissionApiUrl": "https://script.google.com/macros/s/AKfycbymidJJovV68A5rqxe8zaDVzJinh0Vq6mHfIEFXeiZtOjKUP6eQkwbbf6Q0bNI6nFju1w/exec",
   "candidates": [
     {
       "id": "2604101",
@@ -8,14 +9,6 @@
       "center": "BUDDIESHALL CBT Center - Mumbai",
       "passwordHash": "9b8769a4a742959a2d0298c36fb70623f2dfacda8436237df08d8dfd5b37374c",
       "photo": "https://api.dicebear.com/7.x/avataaars/svg?seed=Kavin"
-    },
-    {
-      "id": "123",
-      "name": "k",
-      "dob": "27052009",
-      "center": "BUDDIESHALL CBT Center - Mumbai",
-      "passwordHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-      "photo": "https://api.dicebear.com/7.x/initials/svg?seed=k"
     }
   ],
   "exams": [
@@ -24,21 +17,14 @@
       "examTitle": "BUDDIESHALL Mock Test 01 — Quantitative & Analytics",
       "durationMinutes": 30,
       "maxTabWarnings": 3,
-      "status": "closed",
-      "resultsReleased": true,
-      "assignedCandidates": [
-        "123"
-      ],
+      "status": "live",
+      "resultsReleased": false,
+      "assignedCandidates": [],
       "questions": [
         {
           "section": "Quantitative Aptitude",
           "q": "If the mean of 5 observations x, x+2, x+4, x+6, and x+8 is 11, what is the mean of the last three observations?",
-          "options": [
-            "11",
-            "13",
-            "15",
-            "17"
-          ],
+          "options": ["11", "13", "15", "17"],
           "answerHash": "602135a45c3c6f1860e55d00a0814c01540f5355a93450b60d0f3a41d80d3a51",
           "pos": 4,
           "neg": 1
@@ -46,182 +32,8 @@
         {
           "section": "Data Interpretation",
           "q": "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
-          "options": [
-            "Arithmetic Mean",
-            "Median",
-            "Range",
-            "Standard Deviation"
-          ],
+          "options": ["Arithmetic Mean", "Median", "Range", "Standard Deviation"],
           "answerHash": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "Quantitative Aptitude",
-          "q": "If 20% of a number is 45, what is 60% of the same number?",
-          "options": [
-            "90",
-            "120",
-            "135",
-            "150"
-          ],
-          "answerHash": "13113e084fdad32897173cbbfd37d75b63dace3524fe974909286fae455dad30",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "Quantitative Aptitude",
-          "q": "A train 180 meters long crosses a signal pole in 9 seconds. What is its speed in km/hr?",
-          "options": [
-            "60 km/hr",
-            "72 km/hr",
-            "80 km/hr",
-            "90 km/hr"
-          ],
-          "answerHash": "59a5a0c7c39734d9c3359438fe114555c618f012aea84f3e4933246f7795575d",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "Data Interpretation",
-          "q": "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
-          "options": [
-            "Arithmetic Mean",
-            "Median",
-            "Range",
-            "Standard Deviation"
-          ],
-          "answerHash": "d4803e17ed18d3d41de0582d5192eca3b1fe8bc09e1361c9f8cc7ecced38b020",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "Data Interpretation",
-          "q": "In a class of 100 students, 65 like Statistics, 50 like Economics, and 25 like both. How many like neither?",
-          "options": [
-            "5",
-            "10",
-            "15",
-            "20"
-          ],
-          "answerHash": "a5886f21fcb5f028633b8e8d7bba1412e9a18c1de1a696da1e0cf0244a9665d4",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "Logical Reasoning",
-          "q": "Find the missing term in the series: 3, 9, 27, 81, ?",
-          "options": [
-            "162",
-            "216",
-            "243",
-            "324"
-          ],
-          "answerHash": "aaf50d890710c4dc094f5e3be6901b29170cd13f8715d5df2e619a6538f02738",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "General Awareness",
-          "q": "Which protocol encrypts web traffic between a browser and a server using TLS?",
-          "options": [
-            "HTTP",
-            "FTP",
-            "SMTP",
-            "HTTPS"
-          ],
-          "answerHash": "111c309fc0cfd2b772a26b9c6f05c0e3b19eaa2ccf302881b9eed7faeab435f0",
-          "pos": 4,
-          "neg": 1
-        }
-      ]
-    },
-    {
-      "examId": "EXAM_20233",
-      "examTitle": "BUDDIESHALL Mock Test 02",
-      "durationMinutes": 30,
-      "maxTabWarnings": 3,
-      "status": "live",
-      "resultsReleased": false,
-      "assignedCandidates": [
-        "123"
-      ],
-      "questions": [
-        {
-          "section": "Quantitative Aptitude",
-          "q": "If 20% of a number is 45, what is 60% of the same number?",
-          "options": [
-            "90",
-            "120",
-            "135",
-            "150"
-          ],
-          "answerHash": "9328a9dc66caf8eb870451eb1879730a4281b7693a3dcb87cb2d58d7cfb5bad3",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "Quantitative Aptitude",
-          "q": "A train 180 meters long crosses a signal pole in 9 seconds. What is its speed in km/hr?",
-          "options": [
-            "60 km/hr",
-            "72 km/hr",
-            "80 km/hr",
-            "90 km/hr"
-          ],
-          "answerHash": "d6b5915c46057bcb005f46f6433df65609dd3a7a57af75ac1a5a4a7c299ebffb",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "Data Interpretation",
-          "q": "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
-          "options": [
-            "Arithmetic Mean",
-            "Median",
-            "Range",
-            "Standard Deviation"
-          ],
-          "answerHash": "70a37d8f972f2494837f9dba8364cbb418b203558cbe0166f69ae925bb544f2d",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "Data Interpretation",
-          "q": "In a class of 100 students, 65 like Statistics, 50 like Economics, and 25 like both. How many like neither?",
-          "options": [
-            "5",
-            "10",
-            "15",
-            "20"
-          ],
-          "answerHash": "59a5a0c7c39734d9c3359438fe114555c618f012aea84f3e4933246f7795575d",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "Logical Reasoning",
-          "q": "Find the missing term in the series: 3, 9, 27, 81, ?",
-          "options": [
-            "162",
-            "216",
-            "243",
-            "324"
-          ],
-          "answerHash": "d29b9bf02d7daea9b978633edbd91ab81309827e24e16e46f0f2b93f904573f1",
-          "pos": 4,
-          "neg": 1
-        },
-        {
-          "section": "General Awareness",
-          "q": "Which protocol encrypts web traffic between a browser and a server using TLS?",
-          "options": [
-            "HTTP",
-            "FTP",
-            "SMTP",
-            "HTTPS"
-          ],
-          "answerHash": "bc2e390fb4b61ef5a8a1db1e004957876635572c02981afc9ee4d00b9508cd18",
           "pos": 4,
           "neg": 1
         }
