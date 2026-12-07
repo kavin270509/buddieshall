@@ -63,7 +63,86 @@
         "2604101",
         "123"
       ],
-      "questions": []
+      "questions": [
+        {
+          "section": "Quantitative Aptitude",
+          "q": "If 20% of a number is 45, what is 60% of the same number?",
+          "options": [
+            "90",
+            "120",
+            "135",
+            "150"
+          ],
+          "answerHash": "9328a9dc66caf8eb870451eb1879730a4281b7693a3dcb87cb2d58d7cfb5bad3",
+          "pos": 4,
+          "neg": 1
+        },
+        {
+          "section": "Quantitative Aptitude",
+          "q": "A train 180 meters long crosses a signal pole in 9 seconds. What is its speed in km/hr?",
+          "options": [
+            "60 km/hr",
+            "72 km/hr",
+            "80 km/hr",
+            "90 km/hr"
+          ],
+          "answerHash": "d6b5915c46057bcb005f46f6433df65609dd3a7a57af75ac1a5a4a7c299ebffb",
+          "pos": 4,
+          "neg": 1
+        },
+        {
+          "section": "Data Interpretation",
+          "q": "Which measure of central tendency is least affected by extreme outliers in a skewed dataset?",
+          "options": [
+            "Arithmetic Mean",
+            "Median",
+            "Range",
+            "Standard Deviation"
+          ],
+          "answerHash": "70a37d8f972f2494837f9dba8364cbb418b203558cbe0166f69ae925bb544f2d",
+          "pos": 4,
+          "neg": 1
+        },
+        {
+          "section": "Data Interpretation",
+          "q": "In a class of 100 students, 65 like Statistics, 50 like Economics, and 25 like both. How many like neither?",
+          "options": [
+            "5",
+            "10",
+            "15",
+            "20"
+          ],
+          "answerHash": "59a5a0c7c39734d9c3359438fe114555c618f012aea84f3e4933246f7795575d",
+          "pos": 4,
+          "neg": 1
+        },
+        {
+          "section": "Logical Reasoning",
+          "q": "Find the missing term in the series: 3, 9, 27, 81, ?",
+          "options": [
+            "162",
+            "216",
+            "243",
+            "324"
+          ],
+          "answerHash": "d29b9bf02d7daea9b978633edbd91ab81309827e24e16e46f0f2b93f904573f1",
+          "pos": 4,
+          "neg": 1
+        },
+        {
+          "section": "General Awareness",
+          "q": "Which protocol encrypts web traffic between a browser and a server using TLS?",
+          "options": [
+            "HTTP",
+            "FTP",
+            "SMTP",
+            "HTTPS"
+          ],
+          "answerHash": "bc2e390fb4b61ef5a8a1db1e004957876635572c02981afc9ee4d00b9508cd18",
+          "pos": 4,
+          "neg": 1
+        }
+      ]
     }
   ]
 }
