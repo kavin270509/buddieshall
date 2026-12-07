@@ -59,6 +59,16 @@
           "neg": 1
         }
       ]
+    },
+    {
+      "examId": "EXAM_35302",
+      "examTitle": "BUDDIESHALL Mock Test 02",
+      "durationMinutes": 30,
+      "maxTabWarnings": 3,
+      "status": "draft",
+      "resultsReleased": false,
+      "assignedCandidates": [],
+      "questions": []
     }
   ]
 }
