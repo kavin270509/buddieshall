@@ -3,14 +3,6 @@
   "submissionApiUrl": "https://script.google.com/macros/s/AKfycbymidJJovV68A5rqxe8zaDVzJinh0Vq6mHfIEFXeiZtOjKUP6eQkwbbf6Q0bNI6nFju1w/exec",
   "candidates": [
     {
-      "id": "1234",
-      "name": "k",
-      "dob": "27052009",
-      "center": "BUDDIESHALL CBT Center - Mumbai",
-      "passwordHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-      "photo": "https://api.dicebear.com/7.x/initials/svg?seed=k"
-    },
-    {
       "id": "123",
       "name": "k",
       "dob": "27052009",
