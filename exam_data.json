@@ -1,16 +1,7 @@
 {
   "portalTitle": "BUDDIESHALL CBT Portal",
   "submissionApiUrl": "https://script.google.com/macros/s/AKfycbymidJJovV68A5rqxe8zaDVzJinh0Vq6mHfIEFXeiZtOjKUP6eQkwbbf6Q0bNI6nFju1w/exec",
-  "candidates": [
-    {
-      "id": "2604101",
-      "name": "Kavin S",
-      "dob": "27-05-2007",
-      "center": "BUDDIESHALL CBT Center - Mumbai",
-      "passwordHash": "9b8769a4a742959a2d0298c36fb70623f2dfacda8436237df08d8dfd5b37374c",
-      "photo": "https://api.dicebear.com/7.x/avataaars/svg?seed=Kavin"
-    }
-  ],
+  "candidates": [],
   "exams": [
     {
       "examId": "EXAM_01",
