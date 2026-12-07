@@ -67,7 +67,10 @@
       "maxTabWarnings": 3,
       "status": "live",
       "resultsReleased": false,
-      "assignedCandidates": [],
+      "assignedCandidates": [
+        "1234",
+        "123"
+      ],
       "questions": [
         {
           "section": "Quantitative Aptitude",
