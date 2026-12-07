@@ -116,27 +116,33 @@
 
 <div class="container">
 
-  <!-- GITHUB SYNC BAR -->
+  <!-- GITHUB & ATTENDANCE SYNC BAR -->
   <div class="card" style="padding:14px 18px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <div id="syncStatusBar" class="sync-bar" style="flex:1;">Ready</div>
       <div style="display:flex; gap:8px;">
-        <button class="btn-primary btn-sm" onclick="toggleGhSettings()">⚙ GitHub Settings</button>
-        <button class="btn-success btn-sm" onclick="refreshAndSync()">🔄 Refresh & Sync</button>
+        <button class="btn-primary btn-sm" onclick="toggleGhSettings()">⚙ Sync & Sheet URL Settings</button>
+        <button class="btn-success btn-sm" onclick="loadExistingData()">🔄 Refresh Attendance</button>
       </div>
     </div>
-    <div id="ghSettingsDrawer" class="grid-3 hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
-      <div class="form-group" style="margin:0;">
-        <label>GitHub Username</label>
-        <input type="text" id="ghOwner" onchange="saveGithubConfig()" />
+    <div id="ghSettingsDrawer" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+      <div class="grid-3">
+        <div class="form-group" style="margin:0;">
+          <label>GitHub Username</label>
+          <input type="text" id="ghOwner" onchange="saveGithubConfig()" />
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Repository Name</label>
+          <input type="text" id="ghRepo" onchange="saveGithubConfig()" />
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>GitHub Token (Saved in Browser Only)</label>
+          <input type="password" id="ghToken" onchange="saveGithubConfig()" />
+        </div>
       </div>
-      <div class="form-group" style="margin:0;">
-        <label>Repository Name</label>
-        <input type="text" id="ghRepo" onchange="saveGithubConfig()" />
-      </div>
-      <div class="form-group" style="margin:0;">
-        <label>GitHub Token (Saved in Browser Only)</label>
-        <input type="password" id="ghToken" onchange="saveGithubConfig()" />
+      <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+        <label>Google Apps Script Submission URL (<code>https://script.google.com/macros/s/.../exec</code>)</label>
+        <input type="text" id="sheetApiUrlInput" placeholder="Paste /exec URL here and press Enter or click outside" onchange="updateSubmissionApiUrl()" />
       </div>
     </div>
   </div>
@@ -316,6 +322,7 @@
 
   let data = {
     portalTitle: "BUDDIESHALL CBT Portal",
+    submissionApiUrl: "",
     candidates: [],
     exams: [
       {
@@ -389,7 +396,7 @@
       document.getElementById("ghToken").value = cfg.token;
 
       setSyncStatus(
-        cfg.token && cfg.owner && cfg.repo ? "✓ GitHub Auto-Sync Connected" : "⚠ GitHub Token not set — open 'GitHub Settings'",
+        cfg.token && cfg.owner && cfg.repo ? "✓ GitHub Auto-Sync Connected" : "⚠ GitHub Token not set — open 'Sync & Sheet URL Settings'",
         cfg.token && cfg.owner && cfg.repo ? "sync-ok" : "sync-err"
       );
 
@@ -400,7 +407,6 @@
     }
   }
 
-  // Keep token ONLY in localStorage — never attach it to `data` so GitHub Secret Scanning never blocks pushes
   function saveGithubConfig() {
     const cfg = {
       owner: document.getElementById("ghOwner").value.trim(),
@@ -412,6 +418,12 @@
     return cfg;
   }
 
+  async function updateSubmissionApiUrl() {
+    data.submissionApiUrl = document.getElementById("sheetApiUrlInput").value.trim();
+    await pushToGithub("Update Google Sheets submissionApiUrl");
+    await loadExistingData();
+  }
+
   function setSyncStatus(msg, cls) {
     const bar = document.getElementById("syncStatusBar");
     bar.textContent = msg;
@@ -419,8 +431,8 @@
   }
 
   function normalizeLoadedData(raw) {
-    // Strip any accidental secret fields before saving
     delete raw.syncConfig;
+    if (typeof raw.submissionApiUrl !== "string") raw.submissionApiUrl = "";
     if (!Array.isArray(raw.exams) || raw.exams.length === 0) {
       raw.exams = [{
         examId: "EXAM_01",
@@ -445,54 +457,47 @@
     const cfg = saveGithubConfig();
     if (cfg.owner && cfg.repo && cfg.token) {
       try {
-        const [exRes, subRes] = await Promise.all([
-          fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json?ref=${cfg.branch}&t=${Date.now()}`, {
-            headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
-          }),
-          fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/submissions.json?ref=${cfg.branch}&t=${Date.now()}`, {
-            headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
-          }).catch(() => null)
-        ]);
+        const exRes = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/exam_data.json?ref=${cfg.branch}&t=${Date.now()}`, {
+          headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
+        });
         if (exRes.ok) {
           const meta = await exRes.json();
           data = normalizeLoadedData(JSON.parse(base64ToUtf8(meta.content)));
         }
-        if (subRes && subRes.ok) {
-          const sMeta = await subRes.json();
-          const parsedSub = JSON.parse(base64ToUtf8(sMeta.content));
-          submissions = Array.isArray(parsedSub.records) ? parsedSub.records : [];
-        }
-        renderAll();
-        return;
+      } catch (e) {}
+    } else {
+      try {
+        const exRes = await fetch("./exam_data.json?t=" + Date.now());
+        if (exRes.ok) data = normalizeLoadedData(await exRes.json());
       } catch (e) {}
     }
-    try {
-      const [exRes, subRes] = await Promise.all([
-        fetch("./exam_data.json?t=" + Date.now()),
-        fetch("./submissions.json?t=" + Date.now()).catch(() => null)
-      ]);
-      if (exRes.ok) data = normalizeLoadedData(await exRes.json());
-      if (subRes && subRes.ok) {
-        const parsedSub = await subRes.json();
-        submissions = Array.isArray(parsedSub.records) ? parsedSub.records : [];
-      }
-    } catch (e) {}
-    renderAll();
-  }
 
-  async function refreshAndSync() {
-    await loadExistingData();
-    await pushToGithub("Sync BUDDIESHALL exam_data.json");
+    document.getElementById("sheetApiUrlInput").value = data.submissionApiUrl || "";
+
+    // Fetch live student submissions from Google Sheets Web App
+    if (data.submissionApiUrl && !data.submissionApiUrl.startsWith("PASTE_")) {
+      try {
+        const subRes = await fetch(data.submissionApiUrl + "?t=" + Date.now());
+        if (subRes.ok) {
+          const parsedSub = await subRes.json();
+          submissions = Array.isArray(parsedSub.records) ? parsedSub.records : [];
+          setSyncStatus(`✓ Connected — Loaded ${submissions.length} live student submission(s) from Google Sheets`, "sync-ok");
+        }
+      } catch (e) {
+        setSyncStatus("⚠ Could not fetch from Google Sheets URL — verify Web App access is 'Anyone'.", "sync-err");
+      }
+    }
+
+    renderAll();
   }
 
   async function pushToGithub(commitMsg) {
     const cfg = saveGithubConfig();
     if (!cfg.owner || !cfg.repo || !cfg.token) {
-      setSyncStatus("⚠ GitHub Token missing — open 'GitHub Settings' to save your token.", "sync-err");
+      setSyncStatus("⚠ GitHub Token missing — open 'Sync & Sheet URL Settings' to save your token.", "sync-err");
       return;
     }
 
-    // Ensure zero secret tokens exist inside the JSON payload
     const cleanData = normalizeLoadedData(JSON.parse(JSON.stringify(data)));
 
     setSyncStatus("⏳ Updating GitHub...", "sync-busy");
